@@ -1,0 +1,26 @@
+name: "Clearline GHA Input Check"
+description: "Validate GitHub Actions caller workflows against remote @ref/@sha action.yml and reusable workflow_call inputs."
+inputs:
+  workflows-dir:
+    description: "Path to the workflows directory or a single workflow YAML file"
+    required: false
+    default: ".github/workflows"
+  github-token:
+    description: "Optional GitHub token to raise API rate limits or read private repositories"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install PyYAML
+      shell: bash
+      run: python3 -m pip install --quiet PyYAML==6.0.1
+    - name: Run gha_input_check.py
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: python3 "${{ github.action_path }}/gha_input_check.py" "${{ inputs.workflows-dir }}"
