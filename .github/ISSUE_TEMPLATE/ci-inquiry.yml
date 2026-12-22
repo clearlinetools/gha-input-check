@@ -1,0 +1,59 @@
+name: "Ask about a paid option"
+description: "Tell us about your workflow checks. This is a question, not an order, and the Action stays free."
+title: "Request: "
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Do not paste private code, internal URLs, tokens, credentials or personal data. To ask in private, email `clearline-tools@agentmail.to`.
+
+        Both plans are proposals. Neither exists yet, and no order or payment is taken here. This inquiry period closes 2027-01-04 07:30 UTC.
+  - type: dropdown
+    id: plan
+    attributes:
+      label: "Which plan are you asking about?"
+      options:
+        - "One-time pass ($49)"
+        - "Annual CI ($129/year)"
+        - "Not sure yet"
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: "How often would this check run per month?"
+      options:
+        - "Once, for a single migration"
+        - "Fewer than 10 times"
+        - "10 to 100 times"
+        - "More than 100 times"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "Where would it run?"
+      options:
+        - "GitHub Actions, GitHub-hosted runners"
+        - "GitHub Actions, self-hosted runners"
+        - "GitHub Enterprise Server"
+        - "Another CI system"
+        - "On a local machine"
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: "What went wrong in a recent update?"
+      description: "Describe it in your own words. Replace repository, workflow and input names if they are private."
+      placeholder: "Example: a shared workflow dropped an input, and the release job failed two weeks later."
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: "Before you post"
+      options:
+        - label: "I understand this issue is public. It contains no private code, internal URLs, credentials or personal data."
+          required: true
