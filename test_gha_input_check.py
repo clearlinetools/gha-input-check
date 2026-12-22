@@ -68,7 +68,8 @@ class GhaCase(unittest.TestCase):
 
 
 class TestTargets(GhaCase):
-    def test_reusable_workflow_names_are_case_sensitive(self):
+    def test_reusable_workflow_names_are_case_insensitive(self):
+        # v0.2.0 compared exactly and reported `Branch` as unknown plus `branch` as missing.
         self.remote["org/ci/.github/workflows/release.yml@v2"] = RELEASE
         res = self.check(
             "jobs:\n  rel:\n    uses: org/ci/.github/workflows/release.yml@v2\n"
@@ -76,8 +77,8 @@ class TestTargets(GhaCase):
         )
         finding = res["findings"][0]
         self.assertEqual(finding["kind"], "workflow")
-        self.assertEqual(finding["unknown_inputs"], ["Branch", "nuget"])
-        self.assertEqual(finding["missing_required_inputs"], ["branch"])
+        self.assertEqual(finding["unknown_inputs"], ["nuget"])
+        self.assertEqual(finding["missing_required_inputs"], [])
 
     def test_action_names_are_case_insensitive(self):
         self.remote["acme/tool/action.yml@v1"] = NODE_ACTION
@@ -148,7 +149,6 @@ class TestTargets(GhaCase):
             "actions/checkout": "missing @ref",
             "./.github/workflows/release.yml": "action directory",
             "org/ci/.github/workflows/release.yml@v2": "from a job",
-            "./../outside": "outside the repository root",
             "./nope": "No action.yml",
         }
         for uses, expected in steps.items():
@@ -157,6 +157,8 @@ class TestTargets(GhaCase):
             self.assertIn(expected, res["errors"][0]["error"])
         res = self.check("jobs:\n  r:\n    uses: acme/tool@v1\n")
         self.assertIn("job-level", res["errors"][0]["error"])
+        res = self.check("jobs:\n  r:\n    uses: ./../outside.yml\n")
+        self.assertIn("outside the repository root", res["errors"][0]["error"])
         res = self.check(self.step("docker://alpine:3.20", "          args: ls\n"))
         self.assertEqual((res["error_count"], res["calls_checked"]), (0, 0))
 
@@ -178,6 +180,217 @@ class TestTargets(GhaCase):
         self.remote["acme/tool/action.yml@v1"] = "inputs:\n  a:\n    required: true\n    default: ''\n  b:\n    required: 'TRUE'\n"
         res = self.check(self.step("acme/tool@v1"))
         self.assertEqual(res["findings"][0]["missing_required_inputs"], ["b"])
+
+
+class TestV030(GhaCase):
+    """Behaviour added in v0.3.0 after the 81-repository corpus audit."""
+
+    def test_self_repository_references_resolve_like_local_ones(self):
+        self.write(".github/actions/setup/action.yml", COMPOSITE)
+        self.write("action.yml", NODE_ACTION)
+        self.write(".github/workflows/release.yml", RELEASE)
+        res = self.check(
+            "jobs:\n"
+            "  a:\n    steps:\n"
+            "      - uses: $/.github/actions/setup\n        with: {token: t, extra: 1}\n"
+            "      - uses: $/\n        with: {token: t, path: p}\n"
+            "  b:\n    uses: $/.github/workflows/release.yml\n    with: {branch: main, sign: true, nuget: 1}\n",
+            warn_unpinned=True,
+        )
+        self.assertEqual((res["calls_checked"], res["error_count"], res["unpinned_count"]), (3, 0, 0))
+        self.assertEqual([(f["uses"], f["unknown_inputs"]) for f in res["findings"]], [
+            ("$/.github/actions/setup", ["extra"]), ("$/.github/workflows/release.yml", ["nuget"])])
+        self.assertEqual(self.fetched, [])
+
+    def test_malformed_self_repository_references_are_errors(self):
+        self.write(".github/actions/setup/action.yml", COMPOSITE)
+        for uses, expected in {
+            "$/.github/actions/setup@v1": "cannot have an @ref",
+            "$/../elsewhere": "outside the repository root",
+            "$/.github/actions/nope": "No action.yml",
+        }.items():
+            res = self.check(self.step(uses))
+            self.assertEqual((res["error_count"], res["skipped_count"]), (1, 0), uses)
+            self.assertIn(expected, res["errors"][0]["error"])
+
+    def test_lenient_required_turns_action_required_into_an_advisory(self):
+        self.write("act/action.yml", NODE_ACTION)
+        wf = self.write(".github/workflows/caller.yml", self.step("./act"))
+        res = self.check(self.step("./act"), offline=True)  # default: a mismatch, as in v0.2.0
+        self.assertEqual((res["mismatch_count"], res["advisory_count"]), (1, 0))
+        self.assertEqual(res["findings"][0]["missing_required_inputs"], ["token"])
+        res = self.check(self.step("./act"), offline=True, lenient_required=True)
+        self.assertEqual((res["mismatch_count"], res["advisory_count"]), (0, 1))
+        self.assertEqual((res["advisories"][0]["rule"], res["advisories"][0]["inputs"]), ("missing-required-input", ["token"]))
+        note = cli.to_sarif(res, repo_root=self.root)["runs"][0]["results"][0]
+        self.assertEqual((note["ruleId"], note["level"]), ("missing-required-input", "note"))
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root, "--offline")
+        self.assertEqual(code, 1)
+        self.assertIn("[MISMATCH]", out)
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root, "--offline", "--lenient-required")
+        self.assertEqual(code, 0)
+        self.assertIn("[ADVISORY]", out)
+        self.assertNotIn("[MISMATCH]", out)
+
+    def test_lenient_required_still_fails_on_unknown_inputs_and_workflows(self):
+        self.remote["acme/tool/action.yml@v1"] = NODE_ACTION
+        self.remote["org/ci/.github/workflows/release.yml@v2"] = RELEASE
+        res = self.check(self.step("acme/tool@v1", "          tokn: t\n"), lenient_required=True)
+        self.assertEqual((res["mismatch_count"], res["advisory_count"]), (1, 1))
+        self.assertEqual(res["findings"][0]["unknown_inputs"], ["tokn"])
+        self.assertEqual(res["findings"][0]["missing_required_inputs"], [])
+        res = self.check("jobs:\n  c:\n    uses: org/ci/.github/workflows/release.yml@v2\n", lenient_required=True)
+        self.assertEqual(res["findings"][0]["missing_required_inputs"], ["branch"])  # the platform enforces these
+
+    def test_required_workflow_input_with_default_is_an_advisory(self):
+        self.write(".github/workflows/release.yml", RELEASE)
+        res = self.check("jobs:\n  r:\n    uses: ./.github/workflows/release.yml\n    with: {branch: a}\n")
+        self.assertEqual((res["mismatch_count"], res["advisory_count"]), (0, 1))
+        self.assertEqual((res["advisories"][0]["rule"], res["advisories"][0]["inputs"]), ("required-input-with-default", ["sign"]))
+        doc = cli.to_sarif(res, repo_root=self.root)
+        result = doc["runs"][0]["results"][0]
+        self.assertEqual((result["ruleId"], result["level"]), ("required-input-with-default", "note"))
+        self.assertEqual(doc["runs"][0]["tool"]["driver"]["rules"][result["ruleIndex"]]["id"], result["ruleId"])
+        res = self.check("jobs:\n  r:\n    uses: ./.github/workflows/release.yml\n    with: {branch: a, SIGN: true}\n")
+        self.assertEqual((res["mismatch_count"], res["advisory_count"]), (0, 0))
+        res = self.check("jobs:\n  r:\n    uses: ./.github/workflows/release.yml\n")
+        self.assertEqual(res["findings"][0]["missing_required_inputs"], ["branch"])
+
+    def test_run_time_checkout_paths(self):
+        self.write(".github/actions/setup/action.yml", COMPOSITE)
+        self.write("tools/.keep", "")
+        job = "on: push\njobs:\n  j:\n    steps:\n"
+        same = job + "      - uses: actions/checkout@v4\n        with: {path: src}\n      - uses: ./src/.github/actions/setup\n        with: {token: t, extra: 1}\n"
+        res = self.check(same)  # same repository checked out into ./src: re-rooted and really checked
+        self.assertEqual((res["calls_checked"], res["error_count"], res["skipped_count"]), (2 - 1, 1, 0))
+        self.assertEqual(res["findings"][0]["unknown_inputs"], ["extra"])
+        other = job + "      - uses: actions/checkout@v4\n        with: {repository: org/x, path: ./ext}\n      - uses: ./ext/build\n"
+        res = self.check(other)
+        self.assertEqual((res["error_count"], res["skipped_count"]), (1, 1))  # the error is actions/checkout itself
+        self.assertIn("creates './ext' at run time", res["skipped"][0]["reason"])
+        res = self.check(self.step("./../action/init"))
+        self.assertEqual((res["error_count"], res["skipped_count"], res["calls_checked"]), (0, 1, 0))
+        for uses in ("./nope", "./.github/actions/typo", "./tools/missing"):  # nothing creates these
+            res = self.check(self.step(uses))
+            self.assertEqual((res["error_count"], res["skipped_count"]), (1, 0), uses)
+        later = job + "      - uses: ./ext/build\n      - uses: actions/checkout@v4\n        with: {repository: org/x, path: ext}\n"
+        res = self.check(later)  # the checkout comes after the call, so it cannot explain it
+        self.assertEqual(res["skipped_count"], 0)
+        self.assertEqual(sum("No action.yml" in e["error"] for e in res["errors"]), 1)
+
+    def test_aliased_uses_is_reported_at_the_call_site(self):
+        self.remote["acme/tool/action.yml@v1"] = NODE_ACTION
+        res = self.check(
+            "on: push\n"
+            "env:\n"
+            "  _A: &tool acme/tool@v1\n"       # line 3: anchor definition
+            "jobs:\n"
+            "  a:\n"
+            "    steps:\n"
+            "      - uses: *tool\n"            # line 7: call site
+            "        with: {bad: 1}\n"
+            "  b:\n"
+            "    steps: &shared\n"
+            "      - uses: acme/tool@v1\n"     # line 11
+            "        with:\n"
+            "          worse: 1\n"            # line 13
+            "  c:\n"
+            "    steps: *shared\n",
+            warn_unpinned=True,
+        )
+        self.assertEqual([f["region"]["startLine"] for f in res["findings"]], [7, 11, 11])
+        self.assertEqual([u["region"]["startLine"] for u in res["unpinned"]], [7, 11, 11])
+        doc = cli.to_sarif(res, repo_root=self.root)
+        lines = sorted((r["ruleId"], r["locations"][0]["physicalLocation"]["region"]["startLine"])
+                       for r in doc["runs"][0]["results"])
+        # jobs b and c share the same lines through the alias: one result each, not two
+        self.assertEqual(lines, [("missing-required-input", 7), ("missing-required-input", 11),
+                                 ("unknown-input", 8), ("unknown-input", 13),
+                                 ("unpinned-ref", 7), ("unpinned-ref", 11)])
+
+    def test_remote_action_with_only_a_dockerfile(self):
+        self.remote["acme/box/Dockerfile@v1"] = "FROM alpine\n"
+        res = self.check(self.step("acme/box@v1", "          args: ls\n          other: 1\n"))
+        self.assertEqual((res["error_count"], res["calls_checked"]), (0, 1))
+        self.assertEqual(res["findings"][0]["unknown_inputs"], ["other"])
+        self.assertEqual(self.fetched, ["acme/box/action.yml@v1", "acme/box/action.yaml@v1", "acme/box/Dockerfile@v1"])
+        res = self.check(self.step("acme/none@v1"))
+        self.assertIn("Could not fetch action.yml/action.yaml", res["errors"][0]["error"])
+
+    def _cached(self, ref: str, age_hours: float) -> pathlib.Path:
+        cache = self.root / "cache"
+        cache.mkdir(exist_ok=True)
+        cp = cache / cli._cache_key("acme", "tool", "action.yml", ref)
+        cp.write_text("inputs: {old: {}}\n", encoding="utf-8")
+        old = cp.stat().st_mtime - age_hours * 3600
+        os.utime(cp, (old, old))
+        return cache
+
+    def test_cached_moving_ref_expires_but_a_sha_does_not(self):
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        calls = []
+
+        def urlopen(req, timeout=0):
+            calls.append(req.full_url)
+            return Resp(b"inputs: {new: {}}\n")
+
+        with mock.patch.object(cli.urllib.request, "urlopen", urlopen):
+            cache = self._cached("v1", 48)
+            notes: list = []
+            fresh = cli.fetch_remote_file("acme", "tool", "action.yml", "v1", cache_dir=cache, max_age_hours=24, notes=notes)
+            self.assertIn(b"new", fresh)
+            self.assertEqual((len(calls), notes), (1, []))
+            again = cli.fetch_remote_file("acme", "tool", "action.yml", "v1", cache_dir=cache, max_age_hours=24)
+            self.assertIn(b"new", again)  # rewritten cache entry is fresh again
+            self.assertEqual(len(calls), 1)
+            cache = self._cached(SHA, 48)
+            self.assertIn(b"old", cli.fetch_remote_file("acme", "tool", "action.yml", SHA, cache_dir=cache, max_age_hours=24))
+            cache = self._cached("v2", 48)
+            self.assertIn(b"old", cli.fetch_remote_file("acme", "tool", "action.yml", "v2", cache_dir=cache, max_age_hours=None))
+            self.assertEqual(len(calls), 1)
+
+    def test_stale_cache_is_used_with_a_notice_when_it_cannot_be_refreshed(self):
+        cache = self._cached("v1", 72)
+        wf = self.write(".github/workflows/caller.yml", self.step("acme/tool@v1", "          old: 1\n"))
+        res = cli.check_workflows([wf], repo_root=self.root, cache_dir=cache, offline=True)
+        self.assertEqual((res["mismatch_count"], res["error_count"]), (0, 0))
+        self.assertEqual((res["stale_cache"][0]["target"], res["stale_cache"][0]["reason"]), ("acme/tool/action.yml@v1", "offline"))
+        self.assertGreaterEqual(res["stale_cache"][0]["age_hours"], 71.9)
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root, "--cache-dir", cache, "--offline")
+        self.assertEqual(code, 0)
+        self.assertIn("[STALE-CACHE] acme/tool/action.yml@v1", out)
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root, "--cache-dir", cache, "--offline", "--cache-max-age", "-1")
+        self.assertNotIn("[STALE-CACHE]", out)
+
+        def down(req, timeout=0):
+            raise urllib.error.URLError("no route")
+
+        def gone(req, timeout=0):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", None, None)
+
+        notes: list = []
+        with mock.patch.object(cli.urllib.request, "urlopen", down):
+            data = cli.fetch_remote_file("acme", "tool", "action.yml", "v1", cache_dir=cache, max_age_hours=24, notes=notes)
+        self.assertIn(b"old", data)
+        self.assertIn("refresh failed", notes[0]["reason"])
+        with mock.patch.object(cli.urllib.request, "urlopen", gone):
+            with self.assertRaises(urllib.error.HTTPError):  # a deleted tag must not hide behind the cache
+                cli.fetch_remote_file("acme", "tool", "action.yml", "v1", cache_dir=cache, max_age_hours=24)
+
+    def test_json_result_keeps_v020_keys(self):
+        self.remote["acme/tool/action.yml@v1"] = NODE_ACTION
+        res = self.check(self.step("acme/tool@v1", "          bad: 1\n"), warn_unpinned=True)
+        for key in ("files_checked", "calls_checked", "mismatch_count", "error_count", "findings", "errors",
+                    "unpinned_count", "unpinned"):
+            self.assertIn(key, res)
+        self.assertEqual(set(res["findings"][0]), {"workflow", "job", "step", "uses", "region", "kind",
+                                                   "unknown_inputs", "missing_required_inputs", "unknown_input_regions"})
 
 
 class TestUnpinned(GhaCase):
@@ -211,7 +424,7 @@ class TestSarif(GhaCase):
         self.assertEqual(doc["version"], "2.1.0")
         self.assertTrue(doc["$schema"].endswith("sarif-2.1.0.json"))
         driver = doc["runs"][0]["tool"]["driver"]
-        self.assertEqual((driver["name"], driver["version"]), ("gha-input-check", "0.2.0"))
+        self.assertEqual((driver["name"], driver["version"]), ("gha-input-check", "0.3.0"))
         for r in doc["runs"][0]["results"]:
             self.assertEqual(driver["rules"][r["ruleIndex"]]["id"], r["ruleId"])
             self.assertIn(r["level"], ("error", "warning", "note"))
@@ -235,6 +448,15 @@ class TestSarif(GhaCase):
             "  b:\n    uses: org/ci/.github/workflows/release.yml@v2\n    with:\n      Branch: x\n",
             warn_unpinned=True,
         )
+        # `Branch` satisfies `branch` (case-insensitive since v0.3.0), so job b is clean; job c is not.
+        self.assertEqual([f["job"] for f in res["findings"]], ["a"])
+        res = self.check(
+            "# comment\non: push\njobs:\n  a:\n    steps:\n"
+            "      - uses: acme/tool@v1\n        with:\n          # note\n          path: |\n            x\n            y\n"
+            "          bad: 1\n"  # line 12
+            "  b:\n    uses: org/ci/.github/workflows/release.yml@v2\n    with:\n      nuget: x\n",
+            warn_unpinned=True,
+        )
         doc = self.sarif(res)
         uri = ".github/workflows/caller.yml"
         self.assertEqual(self.places(doc), [
@@ -242,6 +464,7 @@ class TestSarif(GhaCase):
             ("missing-required-input", "warning", uri, 6),
             ("unknown-input", "error", uri, 16),
             ("missing-required-input", "error", uri, 14),
+            ("required-input-with-default", "note", uri, 14),  # `sign` is required with a default
             ("unpinned-ref", "warning", uri, 6),
             ("unpinned-ref", "warning", uri, 14),
         ])

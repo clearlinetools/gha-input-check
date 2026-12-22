@@ -5,6 +5,7 @@ Resolves `uses:` targets for:
   - Reusable workflows: owner/repo/.github/workflows/<file>.yml@<ref>  (exact-case input names)
   - Actions:            owner/repo@<ref> or owner/repo/subdir@<ref>    (case-insensitive input names)
   - Local references:   ./.github/workflows/<file>.yml or ./path/to/action
+  - Self-repository:    $/.github/workflows/<file>.yml or $/path/to/action (same rules as ./)
 
 Usage:
   python3 gha_input_check.py .github/workflows
@@ -13,7 +14,11 @@ Usage:
   python3 gha_input_check.py .github/workflows --cache-dir .gha-cache --offline
 
 Exit codes: 0 = clean, 1 = mismatch or unresolved target, 2 = usage error.
-`--warn-unpinned` findings never change the exit code.
+`--warn-unpinned` findings, advisories, skipped run-time paths and stale-cache notices never change
+the exit code. A reusable-workflow input that is `required: true` with a `default` and is not passed
+is an advisory. With `--lenient-required`, a `required: true` action input that is not passed is an
+advisory too (the runner itself does not check `required` for action inputs); by default it is a
+mismatch, as in v0.2.0.
 
 License: MIT (Clearline Tools · https://clearlinetools.github.io/gha-contract-guard-lab.html)
 """
@@ -25,8 +30,10 @@ import hashlib
 import json
 import os
 import pathlib
+import posixpath
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,7 +41,7 @@ from typing import Any, Iterator
 
 import yaml
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 INFO_URI = "https://github.com/clearlinetools/gha-input-check"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -46,6 +53,8 @@ REMOTE_ACTION_RE = re.compile(
     r"^(?P<owner>[^/\s]+)/(?P<repo>[^/@\s]+)(?:/(?P<subpath>[^@\s]+))?@(?P<ref>[^\s]+)$"
 )
 FULL_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+LOCAL_PREFIXES = ("./", "$/")  # "$/" is the self-repository form and resolves like "./"
+DEFAULT_CACHE_MAX_AGE_HOURS = 24.0
 DOCKER_BUILTINS = {"args", "entrypoint"}
 DOCKERFILE_ACTION: dict[str, Any] = {"runs": {"using": "docker", "image": "Dockerfile"}}
 
@@ -54,7 +63,7 @@ RULES: list[tuple[str, str, str, str]] = [
         "unknown-input", "warning",
         "Input is not declared by the called action or reusable workflow",
         "The `with:` key is not declared by the target at the referenced version. Reusable workflows "
-        "compare names exactly; actions compare them case-insensitively. Rename or remove the key.",
+        "and actions both compare names case-insensitively. Rename or remove the key.",
     ),
     (
         "missing-required-input", "warning",
@@ -74,7 +83,18 @@ RULES: list[tuple[str, str, str, str]] = [
         "Tags and branches can move, which can change the target's inputs without a change in this "
         "repository. Pin the reference to a full commit SHA.",
     ),
+    (
+        "required-input-with-default", "note",
+        "Required reusable-workflow input with a default is not passed",
+        "The called workflow declares this input as `required: true` and also gives it a `default`. "
+        "GitHub's workflow parser reports a required input that is not passed even when a default "
+        "exists, while other linters accept it. Pass the input explicitly to avoid the ambiguity.",
+    ),
 ]
+
+
+class SkippedCall(Exception):
+    """The target only exists at run time, so the call is listed as skipped instead of failing."""
 
 
 # --------------------------------------------------------------------------- YAML with positions
@@ -137,11 +157,26 @@ def _is_docker_action(doc: dict[str, Any]) -> bool:
     return isinstance(runs, dict) and str(runs.get("using") or "").strip().lower() == "docker"
 
 
+def _is_required(spec: Any) -> bool:
+    return isinstance(spec, dict) and str(spec.get("required") or "").strip().lower() == "true"
+
+
+def _has_default(spec: Any) -> bool:
+    return isinstance(spec, dict) and "default" in spec and spec.get("default") is not None
+
+
 def _is_required_without_default(spec: Any) -> bool:
-    if not isinstance(spec, dict):
-        return False
-    req = str(spec.get("required") or "").strip().lower() == "true"
-    return req and ("default" not in spec or spec.get("default") is None)
+    return _is_required(spec) and not _has_default(spec)
+
+
+def _declared_inputs(kind: str, target_doc: dict[str, Any]) -> dict[str, Any]:
+    if kind == "workflow":
+        inputs = _extract_workflow_call_inputs(target_doc)
+        if inputs is None:
+            raise ValueError("Target workflow does not declare on.workflow_call")
+        return inputs
+    raw_inputs = target_doc.get("inputs")
+    return raw_inputs if isinstance(raw_inputs, dict) else {}
 
 
 def compare_call_inputs(
@@ -149,24 +184,17 @@ def compare_call_inputs(
     with_map: dict[str, Any],
     target_doc: dict[str, Any],
 ) -> tuple[list[str], list[str]]:
-    """Return (unknown_keys, missing_required_keys)."""
-    sent_keys = [str(k) for k in (with_map or {}).keys()]
-    if kind == "workflow":
-        inputs = _extract_workflow_call_inputs(target_doc)
-        if inputs is None:
-            raise ValueError("Target workflow does not declare on.workflow_call")
-        unknown = sorted(k for k in sent_keys if k not in inputs)
-        missing = sorted(
-            k for k, spec in inputs.items()
-            if _is_required_without_default(spec) and k not in sent_keys
-        )
-        return unknown, missing
+    """Return (unknown_keys, missing_required_keys).
 
-    # Action (case-insensitive per GitHub Actions Runner ActionRunner.cs)
-    raw_inputs = target_doc.get("inputs")
-    inputs = raw_inputs if isinstance(raw_inputs, dict) else {}
+    Names are compared case-insensitively for actions (Runner ActionRunner.cs) and for reusable
+    workflows (GitHub's workflow parser lower-cases both sides: actions/languageservices
+    workflow-parser/src/model/converter/job/inputs.ts). Unknown keys keep the caller's spelling and
+    missing keys keep the target's spelling.
+    """
+    sent_keys = [str(k) for k in (with_map or {}).keys()]
+    inputs = _declared_inputs(kind, target_doc)
     declared_lower = {str(k).lower() for k in inputs}
-    if _is_docker_action(target_doc):
+    if kind != "workflow" and _is_docker_action(target_doc):
         declared_lower |= DOCKER_BUILTINS
     sent_lower = {k.lower() for k in sent_keys}
     unknown = sorted(k for k in sent_keys if k.lower() not in declared_lower)
@@ -175,6 +203,15 @@ def compare_call_inputs(
         if _is_required_without_default(spec) and str(k).lower() not in sent_lower
     )
     return unknown, missing
+
+
+def required_with_default_not_passed(with_map: dict[str, Any], target_doc: dict[str, Any]) -> list[str]:
+    """Reusable-workflow inputs that are `required: true`, have a `default` and are not passed."""
+    sent_lower = {str(k).lower() for k in (with_map or {}).keys()}
+    return sorted(
+        str(k) for k, spec in _declared_inputs("workflow", target_doc).items()
+        if _is_required(spec) and _has_default(spec) and str(k).lower() not in sent_lower
+    )
 
 
 # --------------------------------------------------------------------------- target resolution
@@ -195,11 +232,29 @@ def fetch_remote_file(
     offline: bool = False,
     token: str | None = None,
     timeout: float = 15.0,
+    max_age_hours: float | None = None,
+    notes: list[dict[str, Any]] | None = None,
 ) -> bytes:
+    """Fetch one file, using --cache-dir when given.
+
+    A cached copy of a full-SHA ref never expires. A cached copy of a tag or branch is refetched once
+    it is older than max_age_hours (None = never expires, as in v0.2.0). When the refetch is not
+    possible (offline, or a network error other than 404) the old copy is used and recorded in notes.
+    """
+    stale: pathlib.Path | None = None
     if cache_dir is not None:
         cp = cache_dir / _cache_key(owner, repo, path, ref)
         if cp.is_file():
-            return cp.read_bytes()
+            age = max(0.0, (time.time() - cp.stat().st_mtime) / 3600.0)
+            expired = max_age_hours is not None and not FULL_SHA_RE.match(ref) and age > max_age_hours
+            if not expired:
+                return cp.read_bytes()
+            stale = cp
+            if offline:
+                if notes is not None:
+                    notes.append({"target": f"{owner}/{repo}/{path}@{ref}", "age_hours": round(age, 1),
+                                  "reason": "offline"})
+                return cp.read_bytes()
     if offline:
         raise FileNotFoundError(f"Offline mode: missing cached {owner}/{repo}/{path}@{ref}")
 
@@ -218,8 +273,17 @@ def fetch_remote_file(
         )
 
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = resp.read()
+    except Exception as exc:
+        if stale is None or (isinstance(exc, urllib.error.HTTPError) and exc.code == 404):
+            raise  # a 404 means the ref or file is gone: do not hide that behind an old copy
+        if notes is not None:
+            age = max(0.0, (time.time() - stale.stat().st_mtime) / 3600.0)
+            notes.append({"target": f"{owner}/{repo}/{path}@{ref}", "age_hours": round(age, 1),
+                          "reason": f"refresh failed: {exc}"})
+        return stale.read_bytes()
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
         (cache_dir / _cache_key(owner, repo, path, ref)).write_bytes(data)
@@ -228,12 +292,19 @@ def fetch_remote_file(
 
 def _resolve_local(uses: str, call_kind: str, repo_root: pathlib.Path) -> tuple[str, dict[str, Any]]:
     root = repo_root.resolve()
-    target = (root / uses).resolve()
+    self_ref = uses.startswith("$/")
+    rel = uses[2:]
+    if "@" in rel and (self_ref or call_kind == "workflow"):
+        what = "self-repository reference" if self_ref else "local reusable workflow"
+        raise ValueError(f"A {what} cannot have an @ref: {uses}")
+    target = (root / rel).resolve()
     if target != root and root not in target.parents:
+        if self_ref:
+            raise ValueError(f"Self-repository target is outside the repository root: {uses}")
+        if call_kind == "action":  # ./ is relative to the workspace, which other steps can populate
+            raise SkippedCall("the path leaves the repository checkout and only exists at run time")
         raise ValueError(f"Local target is outside the repository root: {uses}")
     if call_kind == "workflow":
-        if "@" in uses:
-            raise ValueError(f"A local reusable workflow cannot have an @ref: {uses}")
         if not target.is_file():
             raise FileNotFoundError(f"Local reusable workflow not found: {uses}")
         return ("workflow", _load_yaml_doc(target.read_bytes()))
@@ -247,6 +318,27 @@ def _resolve_local(uses: str, call_kind: str, repo_root: pathlib.Path) -> tuple[
     raise FileNotFoundError(f"No action.yml or action.yaml in local target: {uses}")
 
 
+def _runtime_checkout(uses: str, checkouts: list[tuple[str, str, bool]], repo_root: pathlib.Path) -> str:
+    """Map a ./ step path that an earlier step of the same job creates at run time.
+
+    checkouts holds (uses, with.path, has_with_repository) of the earlier steps. When the directory is
+    missing from the repository and lies under such a path, the call is either re-rooted (an
+    actions/checkout of this same repository into a sub-directory) or skipped (anything else).
+    """
+    rel = posixpath.normpath(uses[2:] or ".")
+    if rel == ".." or rel.startswith("../") or (repo_root / rel).exists():
+        return uses
+    for step_uses, path, other_repo in reversed(checkouts):
+        base = posixpath.normpath(path.strip()[2:] if path.strip().startswith("./") else path.strip())
+        if base in ("", ".") or not (rel == base or rel.startswith(base + "/")):
+            continue
+        same_repo = step_uses.strip().lower().startswith("actions/checkout@") and not other_repo
+        if same_repo:
+            return "./" + rel[len(base):].lstrip("/")
+        raise SkippedCall(f"an earlier step ({step_uses.strip()}) creates '{path.strip()}' at run time")
+    return uses
+
+
 def resolve_target(
     uses: str,
     *,
@@ -255,6 +347,8 @@ def resolve_target(
     cache_dir: pathlib.Path | None = None,
     offline: bool = False,
     token: str | None = None,
+    cache_max_age_hours: float | None = DEFAULT_CACHE_MAX_AGE_HOURS,
+    cache_notes: list[dict[str, Any]] | None = None,
     fetcher=fetch_remote_file,
 ) -> tuple[str, dict[str, Any]] | None:
     """Resolve `uses:` into (kind, parsed_yaml_dict), or None for docker:// images.
@@ -264,10 +358,12 @@ def resolve_target(
     u = uses.strip()
     if call_kind == "action" and u.startswith("docker://"):
         return None
-    if u.startswith("./"):
+    if u.startswith(LOCAL_PREFIXES):
         return _resolve_local(u, call_kind, repo_root)
 
     opts = {"cache_dir": cache_dir, "offline": offline, "token": token}
+    if cache_dir is not None:  # freshness options only matter (and are only passed) with a cache
+        opts.update(max_age_hours=cache_max_age_hours, notes=cache_notes)
     mw = REMOTE_WORKFLOW_RE.match(u)
     if call_kind == "workflow":
         if not mw:
@@ -292,13 +388,20 @@ def resolve_target(
             last_err = exc
         else:
             return ("action", _load_yaml_doc(raw))
+    try:  # an action can consist of a Dockerfile alone (the runner falls back to it)
+        fetcher(ma["owner"], ma["repo"], f"{sub}/Dockerfile" if sub else "Dockerfile", ma["ref"], **opts)
+    except (urllib.error.HTTPError, FileNotFoundError) as exc:
+        if isinstance(exc, urllib.error.HTTPError) and exc.code != 404:
+            raise
+    else:
+        return ("action", DOCKERFILE_ACTION)
     raise FileNotFoundError(f"Could not fetch action.yml/action.yaml for {u}: {last_err}")
 
 
 def unpinned_ref(uses: str) -> str | None:
-    """Return the mutable ref of a remote `uses:`, or None if local, docker:// or a full SHA."""
+    """Return the mutable ref of a remote `uses:`, or None if local, $/, docker:// or a full SHA."""
     u = uses.strip()
-    if u.startswith(("./", "docker://")):
+    if u.startswith(LOCAL_PREFIXES + ("docker://",)):
         return None
     m = REMOTE_WORKFLOW_RE.match(u) or REMOTE_ACTION_RE.match(u)
     return m["ref"] if m and not FULL_SHA_RE.match(m["ref"]) else None
@@ -306,9 +409,14 @@ def unpinned_ref(uses: str) -> str | None:
 
 # --------------------------------------------------------------------------- workflow scanning
 
-def _iter_step_calls(job: str, steps: Any) -> Iterator[tuple[str, str | None, str, yaml.Node, Any]]:
+def _scalar(node: Any) -> str:
+    return node.value if isinstance(node, yaml.ScalarNode) else ""
+
+
+def _iter_step_calls_ctx(job: str, steps: Any) -> Iterator[dict[str, Any]]:
     if not isinstance(steps, yaml.SequenceNode):
         return
+    checkouts: list[tuple[str, str, bool]] = []
     for idx, step_node in enumerate(steps.value):
         step = _node_map(step_node)
         if "uses" not in step:
@@ -318,7 +426,33 @@ def _iter_step_calls(job: str, steps: Any) -> Iterator[tuple[str, str | None, st
              if k in step and isinstance(step[k][1], yaml.ScalarNode) and step[k][1].value),
             f"step[{idx}]",
         )
-        yield job, label, "action", step["uses"][1], step["with"][1] if "with" in step else None
+        with_node = step["with"][1] if "with" in step else None
+        yield {
+            "job": job, "step": label, "call_kind": "action", "uses_key": step["uses"][0],
+            "uses_node": step["uses"][1], "with_node": with_node, "checkouts": list(checkouts),
+        }
+        with_map = _node_map(with_node)
+        if "path" in with_map and _scalar(with_map["path"][1]).strip():
+            checkouts.append((_scalar(step["uses"][1]), _scalar(with_map["path"][1]), "repository" in with_map))
+
+
+def _iter_calls_ctx(root: yaml.Node) -> Iterator[dict[str, Any]]:
+    top = _node_map(root)
+    if "jobs" in top:
+        for job_id, (_key, job_node) in _node_map(top["jobs"][1]).items():
+            job = _node_map(job_node)
+            if "uses" in job:
+                yield {
+                    "job": job_id, "step": None, "call_kind": "workflow", "uses_key": job["uses"][0],
+                    "uses_node": job["uses"][1], "with_node": job["with"][1] if "with" in job else None,
+                    "checkouts": [],
+                }
+            if "steps" in job:
+                yield from _iter_step_calls_ctx(job_id, job["steps"][1])
+    elif "runs" in top:
+        runs = _node_map(top["runs"][1])
+        if "steps" in runs:
+            yield from _iter_step_calls_ctx("runs", runs["steps"][1])
 
 
 def iter_calls(root: yaml.Node) -> Iterator[tuple[str, str | None, str, yaml.Node, Any]]:
@@ -326,18 +460,20 @@ def iter_calls(root: yaml.Node) -> Iterator[tuple[str, str | None, str, yaml.Nod
 
     Accepts workflow files and composite action files (reported as job "runs").
     """
-    top = _node_map(root)
-    if "jobs" in top:
-        for job_id, (_key, job_node) in _node_map(top["jobs"][1]).items():
-            job = _node_map(job_node)
-            if "uses" in job:
-                yield job_id, None, "workflow", job["uses"][1], job["with"][1] if "with" in job else None
-            if "steps" in job:
-                yield from _iter_step_calls(job_id, job["steps"][1])
-    elif "runs" in top:
-        runs = _node_map(top["runs"][1])
-        if "steps" in runs:
-            yield from _iter_step_calls("runs", runs["steps"][1])
+    for call in _iter_calls_ctx(root):
+        yield call["job"], call["step"], call["call_kind"], call["uses_node"], call["with_node"]
+
+
+def _call_region(src: _Source, key_node: yaml.Node, value_node: yaml.Node) -> dict[str, int]:
+    """Region of the `uses` value at the call site.
+
+    `uses: *alias` composes to the anchored node, whose marks point at the anchor definition (often a
+    different job or an `env:` block). Fall back to the `uses` key so the result stays on the call.
+    """
+    key_line = src.position(key_node.start_mark)[0]
+    if src.position(value_node.start_mark)[0] == key_line and value_node.start_mark.index > key_node.start_mark.index:
+        return src.region(value_node)
+    return src.region(key_node)
 
 
 def _compose_single(src: _Source) -> yaml.Node:
@@ -363,12 +499,17 @@ def check_workflows(
     offline: bool = False,
     token: str | None = None,
     warn_unpinned: bool = False,
+    lenient_required: bool = False,
+    cache_max_age_hours: float | None = DEFAULT_CACHE_MAX_AGE_HOURS,
     fetcher=fetch_remote_file,
 ) -> dict[str, Any]:
     files = _collect_files(paths)
     findings: list[dict[str, Any]] = []
+    advisories: list[dict[str, Any]] = []
     errors: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
     unpinned: list[dict[str, Any]] = []
+    cache_notes: list[dict[str, Any]] = []
     checked_calls = 0
     resolved_cache: dict[tuple[str, str], Any] = {}
 
@@ -378,7 +519,8 @@ def check_workflows(
             try:
                 resolved_cache[key] = resolve_target(
                     uses, repo_root=repo_root, call_kind=call_kind, cache_dir=cache_dir,
-                    offline=offline, token=token, fetcher=fetcher,
+                    offline=offline, token=token, cache_max_age_hours=cache_max_age_hours,
+                    cache_notes=cache_notes, fetcher=fetcher,
                 )
             except Exception as exc:  # network, YAML and path problems are all reported per call
                 resolved_cache[key] = exc
@@ -397,18 +539,22 @@ def check_workflows(
             errors.append(err)
             continue
 
-        for job_id, step_label, call_kind, uses_node, with_node in iter_calls(root):
-            uses = uses_node.value if isinstance(uses_node, yaml.ScalarNode) else ""
+        for call in _iter_calls_ctx(root):
+            call_kind, uses_node, with_node = call["call_kind"], call["uses_node"], call["with_node"]
+            uses = _scalar(uses_node)
             where = {
-                "workflow": str(wf), "job": job_id, "step": step_label, "uses": uses,
-                "region": src.region(uses_node),
+                "workflow": str(wf), "job": call["job"], "step": call["step"], "uses": uses,
+                "region": _call_region(src, call["uses_key"], uses_node),
             }
             if warn_unpinned:
                 ref = unpinned_ref(uses)
                 if ref:
                     unpinned.append({**where, "ref": ref})
             try:
-                resolved = resolve(uses, call_kind)
+                target = uses.strip()
+                if call_kind == "action" and target.startswith("./"):
+                    target = _runtime_checkout(target, call["checkouts"], repo_root)
+                resolved = resolve(target, call_kind)
                 if resolved is None:
                     continue
                 if isinstance(with_node, yaml.MappingNode):
@@ -420,9 +566,20 @@ def check_workflows(
                 kind, target_doc = resolved
                 checked_calls += 1
                 unknown, missing = compare_call_inputs(kind, with_nodes, target_doc)
+                soft = required_with_default_not_passed(with_nodes, target_doc) if kind == "workflow" else []
+            except SkippedCall as exc:
+                skipped.append({**where, "reason": str(exc)})
+                continue
             except Exception as exc:
                 errors.append({**where, "error": str(exc)})
                 continue
+            if kind == "action" and missing and lenient_required:
+                # The runner does not check `required` for action inputs; whether the run fails is up
+                # to the action's own code. --lenient-required keeps these out of the exit code.
+                advisories.append({**where, "kind": kind, "rule": "missing-required-input", "inputs": missing})
+                missing = []
+            if soft:
+                advisories.append({**where, "kind": kind, "rule": "required-input-with-default", "inputs": soft})
             if unknown or missing:
                 findings.append({
                     **where,
@@ -437,9 +594,15 @@ def check_workflows(
         "calls_checked": checked_calls,
         "mismatch_count": len(findings),
         "error_count": len(errors),
+        "advisory_count": len(advisories),
+        "skipped_count": len(skipped),
         "findings": findings,
         "errors": errors,
+        "advisories": advisories,
+        "skipped": skipped,
     }
+    if cache_notes:
+        result["stale_cache"] = cache_notes
     if warn_unpinned:
         result["unpinned_count"] = len(unpinned)
         result["unpinned"] = unpinned
@@ -465,7 +628,15 @@ def to_sarif(result: dict[str, Any], *, repo_root: pathlib.Path) -> dict[str, An
     rule_index = {rule[0]: i for i, rule in enumerate(RULES)}
     results: list[dict[str, Any]] = []
 
+    seen: set[str] = set()
+
     def add(rule: str, level: str, text: str, item: dict[str, Any], region: dict[str, int]) -> None:
+        # Steps or jobs reused through a YAML alias produce the same result on the same lines once
+        # per use; code scanning would show them as duplicates.
+        key = json.dumps([rule, item["workflow"], region, text], sort_keys=True)
+        if key in seen:
+            return
+        seen.add(key)
         results.append({
             "ruleId": rule,
             "ruleIndex": rule_index[rule],
@@ -482,10 +653,13 @@ def to_sarif(result: dict[str, Any], *, repo_root: pathlib.Path) -> dict[str, An
     def names(keys: list[str]) -> str:
         return ", ".join(f"'{k}'" for k in keys)
 
+    def target_of(item: dict[str, Any]) -> str:
+        return f"{'reusable workflow' if item['kind'] == 'workflow' else 'action'} {item['uses']}"
+
     for f in result["findings"]:
         # The runner only warns about undeclared action inputs and does not enforce `required`.
         level = "error" if f["kind"] == "workflow" else "warning"
-        target = f"{'reusable workflow' if f['kind'] == 'workflow' else 'action'} {f['uses']}"
+        target = target_of(f)
         # One result per line: same-rule results on one line can collapse into a single alert.
         by_line: dict[int, list[str]] = {}
         for key in f["unknown_inputs"]:
@@ -498,6 +672,14 @@ def to_sarif(result: dict[str, Any], *, repo_root: pathlib.Path) -> dict[str, An
             add("missing-required-input", level,
                 f"Required input {names(f['missing_required_inputs'])} is not passed to {target}.",
                 f, f["region"])
+    for a in result.get("advisories", []):
+        if a["rule"] == "missing-required-input":
+            text = (f"Required input {names(a['inputs'])} is not passed to {target_of(a)}. "
+                    "The runner does not enforce `required` for action inputs.")
+        else:
+            text = (f"Input {names(a['inputs'])} of {target_of(a)} is `required: true` with a `default` "
+                    "and is not passed.")
+        add(a["rule"], "note", text, a, a["region"])
     for e in result["errors"]:
         prefix = f"Could not check {e['uses']}: " if e.get("uses") else ""
         add("unresolved-target", "warning", prefix + e["error"], e, e["region"])
@@ -567,6 +749,12 @@ def _print_summary(result: dict[str, Any], stream: Any) -> None:
         f"{result['mismatch_count']} mismatch(es), {result['error_count']} fetch/parse error(s).",
         file=stream,
     )
+    if result.get("advisory_count") or result.get("skipped_count"):
+        print(
+            f"Not counted as mismatches: {result.get('advisory_count', 0)} advisory call(s), "
+            f"{result.get('skipped_count', 0)} call(s) skipped because the path only exists at run time.",
+            file=stream,
+        )
     for f in result["findings"]:
         parts = []
         if f["unknown_inputs"]:
@@ -577,6 +765,14 @@ def _print_summary(result: dict[str, Any], stream: Any) -> None:
         print(f"  [MISMATCH] {loc(f)} -> {f['uses']} ({'; '.join(parts)})", file=stream)
     for e in result["errors"]:
         print(f"  [ERROR] {loc(e)} {e.get('uses', '')}: {e['error']}", file=stream)
+    for a in result.get("advisories", []):
+        why = ("required by the action but not enforced by the runner"
+               if a["rule"] == "missing-required-input" else "required with a default")
+        print(f"  [ADVISORY] {loc(a)} -> {a['uses']} (not passed: {','.join(a['inputs'])}; {why})", file=stream)
+    for k in result.get("skipped", []):
+        print(f"  [SKIPPED] {loc(k)} -> {k['uses']} ({k['reason']})", file=stream)
+    for n in result.get("stale_cache", []):
+        print(f"  [STALE-CACHE] {n['target']} cached {n['age_hours']}h ago was used ({n['reason']})", file=stream)
     for u in result.get("unpinned", []):
         print(f"  [UNPINNED] {loc(u)} -> {u['uses']}", file=stream)
 
@@ -590,6 +786,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache-dir", default="", help="Optional directory to cache fetched remote YAML files")
     ap.add_argument("--offline", action="store_true", help="Do not make network requests (use local files and --cache-dir only)")
     ap.add_argument("--warn-unpinned", action="store_true", help="Also report remote refs that are not 40-character commit SHAs (exit code unchanged)")
+    ap.add_argument("--lenient-required", action="store_true", help="Report required action inputs that are not passed as advisories (exit code unchanged) instead of mismatches; the runner does not check `required` for action inputs")
+    ap.add_argument("--cache-max-age", type=float, default=DEFAULT_CACHE_MAX_AGE_HOURS, metavar="HOURS", help="Refetch cached tag/branch targets older than HOURS (default 24; full-SHA refs never expire; a negative value disables expiry)")
     ap.add_argument("--json", action="store_true", help="Emit JSON output")
     ap.add_argument("--sarif", metavar="PATH", help="Write SARIF 2.1.0 to PATH, or '-' for stdout (summary goes to stderr)")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -609,6 +807,8 @@ def main(argv: list[str] | None = None) -> int:
         offline=args.offline,
         token=os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or None,
         warn_unpinned=args.warn_unpinned,
+        lenient_required=args.lenient_required,
+        cache_max_age_hours=None if args.cache_max_age < 0 else args.cache_max_age,
     )
 
     if args.sarif:
