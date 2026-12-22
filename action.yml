@@ -1,5 +1,5 @@
 name: "Clearline GHA Input Check"
-description: "Validate GitHub Actions caller workflows against remote @ref/@sha action.yml and reusable workflow_call inputs."
+description: "Validate GitHub Actions caller workflows against remote/local action.yml and workflow_call inputs, with optional SARIF 2.1.0 output."
 inputs:
   workflows-dir:
     description: "Path to the workflows directory or a single workflow YAML file"
@@ -9,6 +9,14 @@ inputs:
     description: "Optional GitHub token to raise API rate limits or read private repositories"
     required: false
     default: ""
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 results (for github/codeql-action/upload-sarif)"
+    required: false
+    default: ""
+  warn-unpinned:
+    description: "Set to 'true' to report mutable tags/branches instead of 40-char commit SHAs (non-fatal)"
+    required: false
+    default: "false"
 runs:
   using: "composite"
   steps:
@@ -23,4 +31,8 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-      run: python3 "${{ github.action_path }}/gha_input_check.py" "${{ inputs.workflows-dir }}"
+      run: |
+        ARGS=()
+        if [ -n "${{ inputs.sarif-file }}" ]; then ARGS+=(--sarif "${{ inputs.sarif-file }}"); fi
+        if [ "${{ inputs.warn-unpinned }}" = "true" ]; then ARGS+=(--warn-unpinned); fi
+        python3 "${{ github.action_path }}/gha_input_check.py" "${ARGS[@]}" "${{ inputs.workflows-dir }}"
