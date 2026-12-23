@@ -1,0 +1,89 @@
+# The 81 repositories, one pinned commit each
+
+Generated from `summary.json`. Measured on 2026-12-22 without a token. Each row describes one pinned commit,
+with tags and branches as they resolved that day. It is not a statement about a project's current branch.
+
+| # | repository @ pinned commit | workflow files | calls checked v0.2.0 → v0.3.0 | mismatches v0.2.0 → v0.3.0 (`--lenient-required`) | errors v0.2.0 → v0.3.0 | skipped v0.3.0 | exit code v0.2.0 → v0.3.0 (`--lenient-required`) |
+|---:|---|---:|---:|---:|---:|---:|:---:|
+| 1 | [actions/runner@5f0b3ddcc6](https://github.com/actions/runner/tree/5f0b3ddcc6ee9fe9441e00d55e85b94ea4aad798) | 13 | 56 → 56 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 2 | [aio-libs/aiohttp@708528592b](https://github.com/aio-libs/aiohttp/tree/708528592b1a8fdfc1cbe0d81fe4417693f0bb5d) | 9 | 58 → 58 | 1 → 1 (0) | 0 → 0 | 0 | 1 → 1 (0) |
+| 3 | [alacritty/alacritty@29dc55375d](https://github.com/alacritty/alacritty/tree/29dc55375da817d53540f4caefbe708703c57b07) | 2 | 5 → 5 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 4 | [apache/arrow@45918a90a6](https://github.com/apache/arrow/tree/45918a90a6ca1cf3fd67c256a7d6a240249e555a) | 21 | 131 → 131 | 0 → 0 (0) | 4 → 0 | 4 | 1 → 0 (0) |
+| 5 | [astral-sh/ruff@55f4812051](https://github.com/astral-sh/ruff/tree/55f481205168c8909c31db8601afecf6188dc1cf) | 7 | 141 → 141 | 1 → 1 (1) | 0 → 0 | 0 | 1 → 1 (1) |
+| 6 | [astral-sh/uv@3ea045bc2a](https://github.com/astral-sh/uv/tree/3ea045bc2a1bede580a108eb6d30abfb575e5d6c) | 46 | 546 → 585 | 0 → 0 (0) | 39 → 0 | 0 | 1 → 0 (0) |
+| 7 | [bevyengine/bevy@c8d199b192](https://github.com/bevyengine/bevy/tree/c8d199b192a1b173746f7a160d259c4db8ab7789) | 14 | 105 → 160 | 0 → 0 (0) | 55 → 0 | 0 | 1 → 0 (0) |
+| 8 | [cert-manager/cert-manager@3ed182b51e](https://github.com/cert-manager/cert-manager/tree/3ed182b51ebcca15799b9d72ca425407c676570a) | 2 | 6 → 6 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 9 | [clap-rs/clap@ccc89b8387](https://github.com/clap-rs/clap/tree/ccc89b83875474399e9d9d70841163f6319d1a41) | 8 | 44 → 44 | 1 → 1 (0) | 0 → 0 | 0 | 1 → 1 (0) |
+| 10 | [containerd/containerd@d8d2b79e1d](https://github.com/containerd/containerd/tree/d8d2b79e1dfc7507e06275c0e43cf8aab78e43a8) | 13 | 92 → 92 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 11 | [dependabot/dependabot-core@3ac9b7af9e](https://github.com/dependabot/dependabot-core/tree/3ac9b7af9e729e80c8d1ddfbf6ae3839675fa77e) | 19 | 72 → 72 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 12 | [docker-library/official-images@9f24735100](https://github.com/docker-library/official-images/tree/9f247351003d1e580476c069a8586237c12d5be8) | 3 | 12 → 13 | 0 → 0 (0) | 1 → 0 | 0 | 1 → 0 (0) |
+| 13 | [docker/build-push-action@c3c9e263c2](https://github.com/docker/build-push-action/tree/c3c9e263c25d99ce0380d002d59b67737d91b0dc) | 10 | 164 → 173 | 0 → 0 (0) | 9 → 0 | 0 | 1 → 0 (0) |
+| 14 | [docker/buildx@58990e1f34](https://github.com/docker/buildx/tree/58990e1f3467823e91afd396bb21de17a48dd62b) | 9 | 72 → 72 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 15 | [docker/compose@051fa5e1c7](https://github.com/docker/compose/tree/051fa5e1c71ba3e3e97d99b890c2620ef40b4f0c) | 11 | 60 → 60 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 16 | [docker/metadata-action@8e671d84a3](https://github.com/docker/metadata-action/tree/8e671d84a3bd81afdfc4fdbb96a42b07c2a80934) | 8 | 80 → 80 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 17 | [encode/httpx@b5addb64f0](https://github.com/encode/httpx/tree/b5addb64f0161ff6bfe94c124ef76f6a1fba5254) | 2 | 4 → 4 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 18 | [envoyproxy/envoy@41dddb2e52](https://github.com/envoyproxy/envoy/tree/41dddb2e5244da74e4ba03b3131a56c7bc8b69ff) | 57 | 232 → 232 | 5 → 5 (1) | 0 → 0 | 0 | 1 → 1 (1) |
+| 19 | [eslint/eslint@95e51a0518](https://github.com/eslint/eslint/tree/95e51a0518b15015304eca9844b3f64c1fc167ca) | 10 | 61 → 61 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 20 | [facebook/react@0c9913ae87](https://github.com/facebook/react/tree/0c9913ae87283f96e868a8f1c20a3389827632d0) | 26 | 203 → 203 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 21 | [fastapi/fastapi@f5c6e9b4f9](https://github.com/fastapi/fastapi/tree/f5c6e9b4f9cadc1bf0f9a1fd672e621206b63007) | 20 | 95 → 95 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 22 | [fluxcd/flux2@c0aa1b99b5](https://github.com/fluxcd/flux2/tree/c0aa1b99b570aa69ee8480d53f356b0fdce8d9d8) | 7 | 45 → 45 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 23 | [github/codeql-action@ae92842b0e](https://github.com/github/codeql-action/tree/ae92842b0e1a71cb1096410484456aebdbfe6541) | 79 | 277 → 277 | 0 → 0 (0) | 151 → 0 | 151 | 1 → 0 (0) |
+| 24 | [godotengine/godot@d824ca9fe2](https://github.com/godotengine/godot/tree/d824ca9fe29137edbcbf682f1bafabb74a435eab) | 9 | 68 → 68 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 25 | [gohugoio/hugo@9d04fd0d58](https://github.com/gohugoio/hugo/tree/9d04fd0d58665d06511cdae29a53a075de33d32f) | 3 | 13 → 13 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 26 | [golangci/golangci-lint@0bd493bcde](https://github.com/golangci/golangci-lint/tree/0bd493bcde9f3c07beac1c11e0bb5a2ed39395d7) | 7 | 38 → 38 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 27 | [goreleaser/goreleaser@b6b2df6312](https://github.com/goreleaser/goreleaser/tree/b6b2df63127e90561d889e5253d67921f3120b19) | 11 | 59 → 59 | 0 → 0 (0) | 6 → 6 | 0 | 1 → 1 (1) |
+| 28 | [hadolint/hadolint@b3db4dd2cb](https://github.com/hadolint/hadolint/tree/b3db4dd2cb10607a53ebb87f2105bfceb9eb19b4) | 5 | 46 → 46 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 29 | [hashicorp/terraform@ff79b3b490](https://github.com/hashicorp/terraform/tree/ff79b3b490ca06ec4acc0003212f46a0e89c9008) | 11 | 60 → 60 | 1 → 1 (0) | 0 → 0 | 0 | 1 → 1 (0) |
+| 30 | [helix-editor/helix@ffcec2edeb](https://github.com/helix-editor/helix/tree/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4) | 4 | 29 → 29 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 31 | [hyperium/hyper@2b454af212](https://github.com/hyperium/hyper/tree/2b454af2127561a447214a11ac3a498ee868062c) | 4 | 56 → 56 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 32 | [immich-app/immich@3d07c061a3](https://github.com/immich-app/immich/tree/3d07c061a38275f8b0d406e1ecc67446497be0e2) | 27 | 201 → 201 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 33 | [jestjs/jest@202dd8a147](https://github.com/jestjs/jest/tree/202dd8a14777c270607c2416bd5034c3c0abc984) | 11 | 60 → 60 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 34 | [junegunn/fzf@9438a918fb](https://github.com/junegunn/fzf/tree/9438a918fbdefe05b1ead1fcfe598d906c3011f1) | 8 | 25 → 25 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 35 | [jupyterlab/jupyterlab@da29794c38](https://github.com/jupyterlab/jupyterlab/tree/da29794c387ac5c6fe9979d4b242680177728583) | 20 | 78 → 78 | 1 → 1 (1) | 1 → 1 | 0 | 1 → 1 (1) |
+| 36 | [kubernetes-sigs/kind@c1ced7f879](https://github.com/kubernetes-sigs/kind/tree/c1ced7f87986a25cbc2cf2170041bbb7c9ce84cc) | 4 | 14 → 14 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 37 | [langchain-ai/langchain@8ace87e7a6](https://github.com/langchain-ai/langchain/tree/8ace87e7a6493d41d4c61bb41a637052367b27f3) | 27 | 101 → 104 | 0 → 0 (0) | 7 → 4 | 0 | 1 → 1 (1) |
+| 38 | [mastodon/mastodon@1c66b88cdf](https://github.com/mastodon/mastodon/tree/1c66b88cdfe5909d1f22d2fbd5c09fadd89164d3) | 22 | 86 → 86 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 39 | [microsoft/playwright@647e485f2b](https://github.com/microsoft/playwright/tree/647e485f2ba563ef055e2368fcc67bde67789cf0) | 21 | 106 → 106 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 40 | [moby/moby@39030fdf94](https://github.com/moby/moby/tree/39030fdf942edf909486b5ac97a8e0380eb88435) | 13 | 154 → 154 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 41 | [nektos/act@9ae6f10002](https://github.com/nektos/act/tree/9ae6f10002ba61c3af7112d2a2df1458e22d872a) | 15 | 65 → 65 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 42 | [nginxinc/docker-nginx@ef5a25a631](https://github.com/nginxinc/docker-nginx/tree/ef5a25a6314e652a2dcfbce6074bef729f4d9639) | 3 | 10 → 10 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 43 | [numpy/numpy@0b49d69f4b](https://github.com/numpy/numpy/tree/0b49d69f4b406db6ca8279419264fa34f20553e4) | 24 | 127 → 127 | 1 → 1 (1) | 0 → 0 | 0 | 1 → 1 (1) |
+| 44 | [nushell/nushell@4240bfb7b1](https://github.com/nushell/nushell/tree/4240bfb7b1100c5e5481df93003639dd54d0d680) | 5 | 14 → 14 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 45 | [nuxt/nuxt@ba5fba8c78](https://github.com/nuxt/nuxt/tree/ba5fba8c78ab16524c18e8c7dffbdcb1e5e1d938) | 25 | 79 → 79 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 46 | [open-telemetry/opentelemetry-collector@e0e814461f](https://github.com/open-telemetry/opentelemetry-collector/tree/e0e814461f5596706cba167aafd97606fcab06aa) | 37 | 127 → 127 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 47 | [open-telemetry/opentelemetry-python@2417c7a516](https://github.com/open-telemetry/opentelemetry-python/tree/2417c7a516416209470928788fc4c8ba7c6915a5) | 17 | 1393 → 1396 | 0 → 0 (0) | 3 → 0 | 0 | 1 → 0 (0) |
+| 48 | [opentofu/opentofu@923192f453](https://github.com/opentofu/opentofu/tree/923192f45336aaa1b658f558466fbe8ef192ffcf) | 11 | 79 → 79 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 49 | [pallets/flask@d086db856b](https://github.com/pallets/flask/tree/d086db856be187255b8ec61ef409357393020f32) | 5 | 21 → 21 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 50 | [pre-commit/pre-commit@e2d26b6868](https://github.com/pre-commit/pre-commit/tree/e2d26b6868e6eeb7cced42d72e49efb5530876d4) | 2 | 10 → 10 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 51 | [psf/black@11cff1312b](https://github.com/psf/black/tree/11cff1312bf96e02bce9a467d0b5a2dd65300642) | 13 | 74 → 74 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 52 | [psf/requests@611c6162cb](https://github.com/psf/requests/tree/611c6162cbc4ac2020a2f91c7cfa4f3abf9bbb60) | 8 | 24 → 24 | 1 → 1 (1) | 0 → 0 | 0 | 1 → 1 (1) |
+| 53 | [pylint-dev/pylint@1a60ec1900](https://github.com/pylint-dev/pylint/tree/1a60ec1900af753ff8e6f6344a6bdedfa833ca58) | 15 | 102 → 102 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 54 | [PyO3/maturin@6fe12cbc0c](https://github.com/PyO3/maturin/tree/6fe12cbc0cf6ebcc1f09bf6d8cfbf36bda9d997f) | 7 | 82 → 82 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 55 | [PyO3/pyo3@196ca358aa](https://github.com/PyO3/pyo3/tree/196ca358aa86d59f0957db99fb304dc8d806121b) | 11 | 127 → 144 | 0 → 0 (0) | 17 → 0 | 0 | 1 → 0 (0) |
+| 56 | [pypa/cibuildwheel@b3395e271a](https://github.com/pypa/cibuildwheel/tree/b3395e271a35f73dad77f21802abe9b986dfe299) | 6 | 44 → 49 | 0 → 0 (0) | 5 → 0 | 0 | 1 → 0 (0) |
+| 57 | [pypa/pip@c88909029b](https://github.com/pypa/pip/tree/c88909029b3ad43e3e9bd7d47078f4548d59c348) | 6 | 25 → 25 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 58 | [pypa/setuptools@4e612f9e44](https://github.com/pypa/setuptools/tree/4e612f9e44ecfad130d0b2a27a2dce0740599b4b) | 4 | 23 → 23 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 59 | [pytest-dev/pytest@c9c19f8e62](https://github.com/pytest-dev/pytest/tree/c9c19f8e62c12834ad83193a1869cc82fe9c700e) | 6 | 23 → 28 | 0 → 0 (0) | 5 → 0 | 0 | 1 → 0 (0) |
+| 60 | [python-poetry/poetry@38a86661d2](https://github.com/python-poetry/poetry/tree/38a86661d2ae58694c76d0bb4e628e1400d6dc6f) | 6 | 24 → 36 | 0 → 0 (0) | 12 → 0 | 0 | 1 → 0 (0) |
+| 61 | [remix-run/react-router@a1422f1259](https://github.com/remix-run/react-router/tree/a1422f12598bfa74b71aae8a07a62ccbf8b09f31) | 19 | 452 → 452 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 62 | [renovatebot/renovate@bd1e0dd52c](https://github.com/renovatebot/renovate/tree/bd1e0dd52ca1ae7518eb3141134d82c33249b30e) | 21 | 91 → 110 | 0 → 0 (0) | 19 → 0 | 0 | 1 → 0 (0) |
+| 63 | [rust-lang/cargo@01b026f0a6](https://github.com/rust-lang/cargo/tree/01b026f0a6119442b1104b7eec298da835b22d5b) | 4 | 24 → 24 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 64 | [rust-lang/rust-analyzer@dd5ed69d4b](https://github.com/rust-lang/rust-analyzer/tree/dd5ed69d4b5b26fe7f91013b1d02608cd37ae199) | 10 | 48 → 49 | 0 → 0 (0) | 1 → 0 | 0 | 1 → 0 (0) |
+| 65 | [scikit-learn/scikit-learn@d0e22aee7b](https://github.com/scikit-learn/scikit-learn/tree/d0e22aee7bbef7b310a2f08227c214ff6df9a526) | 22 | 85 → 85 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 66 | [serde-rs/serde@6693a89cca](https://github.com/serde-rs/serde/tree/6693a89cca77e0151437da1c7f890090b9ebf04c) | 1 | 25 → 25 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 67 | [sharkdp/bat@dd3d1b8cdb](https://github.com/sharkdp/bat/tree/dd3d1b8cdb0d089f90420d1ba743b8ead3ad77ad) | 3 | 22 → 22 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 68 | [sharkdp/fd@14dcd92fb7](https://github.com/sharkdp/fd/tree/14dcd92fb76ca0ebc2e82671a275f67c790d25fc) | 1 | 14 → 14 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 69 | [sigstore/cosign@d2c842da77](https://github.com/sigstore/cosign/tree/d2c842da77ed763d290f8358c31533dce8fd2177) | 18 | 61 → 61 | 2 → 2 (1) | 2 → 2 | 0 | 1 → 1 (1) |
+| 70 | [slsa-framework/slsa-github-generator@0e6b7f6378](https://github.com/slsa-framework/slsa-github-generator/tree/0e6b7f6378de8afbc8b31f7f6f820efc6d186552) | 29 | 205 → 215 | 2 → 2 (0) | 30 → 0 | 20 | 1 → 1 (0) |
+| 71 | [sphinx-doc/sphinx@b04a210129](https://github.com/sphinx-doc/sphinx/tree/b04a2101295ac3fb725b16111eda0284b6da4cca) | 7 | 64 → 64 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 72 | [starship/starship@df68800068](https://github.com/starship/starship/tree/df688000684138943610bbaa2a6c454db6987d48) | 8 | 56 → 56 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 73 | [super-linter/super-linter@1852d65d9b](https://github.com/super-linter/super-linter/tree/1852d65d9b4e8a34bf7f290522253b84def5898e) | 7 | 44 → 45 | 0 → 0 (0) | 1 → 0 | 0 | 1 → 0 (0) |
+| 74 | [sveltejs/svelte@86eb09b76e](https://github.com/sveltejs/svelte/tree/86eb09b76ef9c81e8b34adf7eaaf63974a66aaa9) | 4 | 27 → 27 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 75 | [tailwindlabs/tailwindcss@fa81d697fe](https://github.com/tailwindlabs/tailwindcss/tree/fa81d697fe572a10ac150d18964a093a7a874081) | 4 | 44 → 44 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 76 | [tauri-apps/tauri@461221feb6](https://github.com/tauri-apps/tauri/tree/461221feb6d5636da732278eb4cbd483553c3caa) | 21 | 117 → 117 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 77 | [tokio-rs/tokio@52ac781623](https://github.com/tokio-rs/tokio/tree/52ac7816230efabcae6fcc09cbe7ae630a48eddf) | 7 | 184 → 184 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 78 | [tox-dev/tox@8abc0f1d31](https://github.com/tox-dev/tox/tree/8abc0f1d310f203162aefd09264dcfcc1fc44adb) | 4 | 16 → 16 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 79 | [traefik/traefik@65afa7ef57](https://github.com/traefik/traefik/tree/65afa7ef5788e1bbbb4f2185d05ab6d473f06ee5) | 17 | 81 → 81 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 80 | [vitest-dev/vitest@9a04899cba](https://github.com/vitest-dev/vitest/tree/9a04899cba636a37f2522409d4744abffd49cc67) | 15 | 70 → 70 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| 81 | [vuejs/core@bf5f0dd877](https://github.com/vuejs/core/tree/bf5f0dd877dd3c23ce85c2cbc1dd771567e84c8c) | 8 | 42 → 42 | 0 → 0 (0) | 0 → 0 | 0 | 0 → 0 (0) |
+| | **total (81 repositories)** | 1059 | 8000 → 8180 | 16 → 16 (6) | 368 → 13 | 175 | 26 → 12 (8) repositories exit 1 |

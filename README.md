@@ -7,7 +7,7 @@
 - **Unknown inputs**: a key under `with:` that the target does not declare. On an action the runner prints `Unexpected input(s)` and ignores the key. On a reusable workflow GitHub documents an error.
 - **Missing required inputs**: an input declared `required: true` with no `default:` that the caller does not pass.
 
-One Python file, MIT license, runs locally or as a GitHub Action. Current release: **v0.3.0**.
+One Python file, MIT license, runs locally, as a GitHub Action or as a pre-commit hook. Current release: **v0.3.1** (adds the pre-commit hook; `gha_input_check.py` is unchanged from v0.3.0 and still prints `0.3.0` for `--version`).
 
 - No install: [try the free browser checker](https://clearlinetools.github.io/gha-contract-guard-lab.html). Paste two YAML files; the page works offline and sends nothing.
 - Background: [seven input pitfalls with reusable workflows and actions](https://clearlinetools.github.io/blog/gha-reusable-workflow-input-pitfalls.html)
@@ -225,7 +225,13 @@ We pinned 81 open-source repositories to a commit each, fetched 1,061 files from
 - All 81 SARIF documents validate against the OASIS SARIF 2.1.0 schema. The browser checker's engine gives the same answer as the CLI on all 3,617 caller and target pairs.
 - Tests: 33 Python unit tests and 9 tests for the browser engine pass.
 
-Each number is for one pinned commit per repository, with tags and branches as they resolved on 2026-12-22. Twelve of the commits are old, so these are not statements about any project's current branch. The list of the 81 pinned commits is not published yet. The single-file example near the top of this page can be reproduced today.
+Each number is for one pinned commit per repository, with tags and branches as they resolved on 2026-12-22. Twelve of the commits are older than September 2026, so these are not statements about any project's current branch. The 81 pinned commits, the SHA-256 of all 1,414 files and a script that re-runs the measurement are in [benchmarks/corpus-81](benchmarks/corpus-81):
+
+```sh
+python3 -m pip install PyYAML
+python3 benchmarks/corpus-81/reproduce.py --limit 5   # first 5 repositories
+python3 benchmarks/corpus-81/reproduce.py             # all 81
+```
 
 ## How this differs from a workflow linter
 

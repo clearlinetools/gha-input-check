@@ -1,0 +1,2971 @@
+{
+ "schema": 1,
+ "measured_on": "2026-12-22",
+ "what": "gha-input-check v0.2.0 and v0.3.0 run once per repository, without a token, on the files listed in manifest.json",
+ "corpus": {
+  "repositories": 81,
+  "files_in_workflow_directories": 1061,
+  "workflow_files_checked": 1059,
+  "files_in_workflow_directories_not_checked": [
+   "containerd/containerd:.github/workflows/release/Dockerfile",
+   "docker-library/official-images:.github/workflows/.bashbrew/action.yml"
+  ],
+  "local_target_files": 353,
+  "files_total": 1414,
+  "oldest_commit": "2022-12-08T09:07:40Z",
+  "newest_commit": "2026-12-22T12:24:27Z",
+  "commits_before_2026-09-01": 12,
+  "calls_total": 8368
+ },
+ "totals": {
+  "v0.2.0": {
+   "files": 1059,
+   "calls": 8000,
+   "mismatches": 16,
+   "errors": 368,
+   "repositories_exit_1": 26,
+   "calls_with_unknown_inputs": 6,
+   "unknown_input_keys": 10,
+   "calls_missing_required_inputs": 10
+  },
+  "v0.3.0": {
+   "files": 1059,
+   "calls": 8180,
+   "mismatches": 16,
+   "errors": 13,
+   "skipped": 175,
+   "advisories": 0,
+   "repositories_exit_1": 12,
+   "calls_with_unknown_inputs": 6,
+   "unknown_input_keys": 10,
+   "calls_missing_required_inputs": 10
+  },
+  "v0.3.0 --lenient-required": {
+   "files": 1059,
+   "calls": 8180,
+   "mismatches": 6,
+   "errors": 13,
+   "skipped": 175,
+   "advisories": 10,
+   "repositories_exit_1": 8,
+   "calls_with_unknown_inputs": 6,
+   "unknown_input_keys": 10,
+   "calls_missing_required_inputs": 0
+  }
+ },
+ "v0.2.0_errors": {
+  "total": 368,
+  "false_errors": 355,
+  "self_repository_reference": {
+   "calls": 158,
+   "repos": 11
+  },
+  "run_time_path_leaving_the_checkout": {
+   "calls": 153,
+   "repos": 2
+  },
+  "run_time_path_created_by_an_earlier_step": {
+   "calls": 44,
+   "repos": 4
+  },
+  "remote_target_http_404": {
+   "calls": 13,
+   "repos": 4
+  },
+  "false_errors_resolved_and_checked_in_v0.3.0": 180,
+  "false_errors_skipped_in_v0.3.0": 175
+ },
+ "remote_targets_2026-12-22": {
+  "listed": 822,
+  "fetched": 785,
+  "http_404": 37
+ },
+ "per_repo": [
+  {
+   "repo": "actions/runner",
+   "sha": "5f0b3ddcc6ee9fe9441e00d55e85b94ea4aad798",
+   "v0.2.0": {
+    "files": 13,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 13,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 13,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "aio-libs/aiohttp",
+   "sha": "708528592b1a8fdfc1cbe0d81fe4417693f0bb5d",
+   "v0.2.0": {
+    "files": 9,
+    "calls": 58,
+    "mismatches": 1,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 9,
+    "calls": 58,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 9,
+    "calls": 58,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 1,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "alacritty/alacritty",
+   "sha": "29dc55375da817d53540f4caefbe708703c57b07",
+   "v0.2.0": {
+    "files": 2,
+    "calls": 5,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 2,
+    "calls": 5,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 2,
+    "calls": 5,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "apache/arrow",
+   "sha": "45918a90a6ca1cf3fd67c256a7d6a240249e555a",
+   "v0.2.0": {
+    "files": 21,
+    "calls": 131,
+    "mismatches": 0,
+    "errors": 4,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 21,
+    "calls": 131,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 4,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 21,
+    "calls": 131,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 4,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "astral-sh/ruff",
+   "sha": "55f481205168c8909c31db8601afecf6188dc1cf",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 141,
+    "mismatches": 1,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 141,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 141,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "astral-sh/uv",
+   "sha": "3ea045bc2a1bede580a108eb6d30abfb575e5d6c",
+   "v0.2.0": {
+    "files": 46,
+    "calls": 546,
+    "mismatches": 0,
+    "errors": 39,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 46,
+    "calls": 585,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 46,
+    "calls": 585,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "bevyengine/bevy",
+   "sha": "c8d199b192a1b173746f7a160d259c4db8ab7789",
+   "v0.2.0": {
+    "files": 14,
+    "calls": 105,
+    "mismatches": 0,
+    "errors": 55,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 14,
+    "calls": 160,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 14,
+    "calls": 160,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "cert-manager/cert-manager",
+   "sha": "3ed182b51ebcca15799b9d72ca425407c676570a",
+   "v0.2.0": {
+    "files": 2,
+    "calls": 6,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 2,
+    "calls": 6,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 2,
+    "calls": 6,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "clap-rs/clap",
+   "sha": "ccc89b83875474399e9d9d70841163f6319d1a41",
+   "v0.2.0": {
+    "files": 8,
+    "calls": 44,
+    "mismatches": 1,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 8,
+    "calls": 44,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 8,
+    "calls": 44,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 1,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "containerd/containerd",
+   "sha": "d8d2b79e1dfc7507e06275c0e43cf8aab78e43a8",
+   "v0.2.0": {
+    "files": 13,
+    "calls": 92,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 13,
+    "calls": 92,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 13,
+    "calls": 92,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "dependabot/dependabot-core",
+   "sha": "3ac9b7af9e729e80c8d1ddfbf6ae3839675fa77e",
+   "v0.2.0": {
+    "files": 19,
+    "calls": 72,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 19,
+    "calls": 72,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 19,
+    "calls": 72,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "docker-library/official-images",
+   "sha": "9f247351003d1e580476c069a8586237c12d5be8",
+   "v0.2.0": {
+    "files": 3,
+    "calls": 12,
+    "mismatches": 0,
+    "errors": 1,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 3,
+    "calls": 13,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 3,
+    "calls": 13,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "docker/build-push-action",
+   "sha": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "v0.2.0": {
+    "files": 10,
+    "calls": 164,
+    "mismatches": 0,
+    "errors": 9,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 10,
+    "calls": 173,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 10,
+    "calls": 173,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "docker/buildx",
+   "sha": "58990e1f3467823e91afd396bb21de17a48dd62b",
+   "v0.2.0": {
+    "files": 9,
+    "calls": 72,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 9,
+    "calls": 72,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 9,
+    "calls": 72,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "docker/compose",
+   "sha": "051fa5e1c71ba3e3e97d99b890c2620ef40b4f0c",
+   "v0.2.0": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "docker/metadata-action",
+   "sha": "8e671d84a3bd81afdfc4fdbb96a42b07c2a80934",
+   "v0.2.0": {
+    "files": 8,
+    "calls": 80,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 8,
+    "calls": 80,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 8,
+    "calls": 80,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "encode/httpx",
+   "sha": "b5addb64f0161ff6bfe94c124ef76f6a1fba5254",
+   "v0.2.0": {
+    "files": 2,
+    "calls": 4,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 2,
+    "calls": 4,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 2,
+    "calls": 4,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "envoyproxy/envoy",
+   "sha": "41dddb2e5244da74e4ba03b3131a56c7bc8b69ff",
+   "v0.2.0": {
+    "files": 57,
+    "calls": 232,
+    "mismatches": 5,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 57,
+    "calls": 232,
+    "mismatches": 5,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 57,
+    "calls": 232,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 4,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "eslint/eslint",
+   "sha": "95e51a0518b15015304eca9844b3f64c1fc167ca",
+   "v0.2.0": {
+    "files": 10,
+    "calls": 61,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 10,
+    "calls": 61,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 10,
+    "calls": 61,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "facebook/react",
+   "sha": "0c9913ae87283f96e868a8f1c20a3389827632d0",
+   "v0.2.0": {
+    "files": 26,
+    "calls": 203,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 26,
+    "calls": 203,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 26,
+    "calls": 203,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "sha": "f5c6e9b4f9cadc1bf0f9a1fd672e621206b63007",
+   "v0.2.0": {
+    "files": 20,
+    "calls": 95,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 20,
+    "calls": 95,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 20,
+    "calls": 95,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "fluxcd/flux2",
+   "sha": "c0aa1b99b570aa69ee8480d53f356b0fdce8d9d8",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 45,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 45,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 45,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "github/codeql-action",
+   "sha": "ae92842b0e1a71cb1096410484456aebdbfe6541",
+   "v0.2.0": {
+    "files": 79,
+    "calls": 277,
+    "mismatches": 0,
+    "errors": 151,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 79,
+    "calls": 277,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 151,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 79,
+    "calls": 277,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 151,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "godotengine/godot",
+   "sha": "d824ca9fe29137edbcbf682f1bafabb74a435eab",
+   "v0.2.0": {
+    "files": 9,
+    "calls": 68,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 9,
+    "calls": 68,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 9,
+    "calls": 68,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "gohugoio/hugo",
+   "sha": "9d04fd0d58665d06511cdae29a53a075de33d32f",
+   "v0.2.0": {
+    "files": 3,
+    "calls": 13,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 3,
+    "calls": 13,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 3,
+    "calls": 13,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "golangci/golangci-lint",
+   "sha": "0bd493bcde9f3c07beac1c11e0bb5a2ed39395d7",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 38,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 38,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 38,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "goreleaser/goreleaser",
+   "sha": "b6b2df63127e90561d889e5253d67921f3120b19",
+   "v0.2.0": {
+    "files": 11,
+    "calls": 59,
+    "mismatches": 0,
+    "errors": 6,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 11,
+    "calls": 59,
+    "mismatches": 0,
+    "errors": 6,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 11,
+    "calls": 59,
+    "mismatches": 0,
+    "errors": 6,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "hadolint/hadolint",
+   "sha": "b3db4dd2cb10607a53ebb87f2105bfceb9eb19b4",
+   "v0.2.0": {
+    "files": 5,
+    "calls": 46,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 5,
+    "calls": 46,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 5,
+    "calls": 46,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "hashicorp/terraform",
+   "sha": "ff79b3b490ca06ec4acc0003212f46a0e89c9008",
+   "v0.2.0": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 1,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 1,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "helix-editor/helix",
+   "sha": "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 29,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 29,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 29,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "hyperium/hyper",
+   "sha": "2b454af2127561a447214a11ac3a498ee868062c",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "immich-app/immich",
+   "sha": "3d07c061a38275f8b0d406e1ecc67446497be0e2",
+   "v0.2.0": {
+    "files": 27,
+    "calls": 201,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 27,
+    "calls": 201,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 27,
+    "calls": 201,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "jestjs/jest",
+   "sha": "202dd8a14777c270607c2416bd5034c3c0abc984",
+   "v0.2.0": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 11,
+    "calls": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "junegunn/fzf",
+   "sha": "9438a918fbdefe05b1ead1fcfe598d906c3011f1",
+   "v0.2.0": {
+    "files": 8,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 8,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 8,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "jupyterlab/jupyterlab",
+   "sha": "da29794c387ac5c6fe9979d4b242680177728583",
+   "v0.2.0": {
+    "files": 20,
+    "calls": 78,
+    "mismatches": 1,
+    "errors": 1,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 20,
+    "calls": 78,
+    "mismatches": 1,
+    "errors": 1,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 20,
+    "calls": 78,
+    "mismatches": 1,
+    "errors": 1,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "kubernetes-sigs/kind",
+   "sha": "c1ced7f87986a25cbc2cf2170041bbb7c9ce84cc",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "sha": "8ace87e7a6493d41d4c61bb41a637052367b27f3",
+   "v0.2.0": {
+    "files": 27,
+    "calls": 101,
+    "mismatches": 0,
+    "errors": 7,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 27,
+    "calls": 104,
+    "mismatches": 0,
+    "errors": 4,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 27,
+    "calls": 104,
+    "mismatches": 0,
+    "errors": 4,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "mastodon/mastodon",
+   "sha": "1c66b88cdfe5909d1f22d2fbd5c09fadd89164d3",
+   "v0.2.0": {
+    "files": 22,
+    "calls": 86,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 22,
+    "calls": 86,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 22,
+    "calls": 86,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "microsoft/playwright",
+   "sha": "647e485f2ba563ef055e2368fcc67bde67789cf0",
+   "v0.2.0": {
+    "files": 21,
+    "calls": 106,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 21,
+    "calls": 106,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 21,
+    "calls": 106,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "moby/moby",
+   "sha": "39030fdf942edf909486b5ac97a8e0380eb88435",
+   "v0.2.0": {
+    "files": 13,
+    "calls": 154,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 13,
+    "calls": 154,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 13,
+    "calls": 154,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "nektos/act",
+   "sha": "9ae6f10002ba61c3af7112d2a2df1458e22d872a",
+   "v0.2.0": {
+    "files": 15,
+    "calls": 65,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 15,
+    "calls": 65,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 15,
+    "calls": 65,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "nginxinc/docker-nginx",
+   "sha": "ef5a25a6314e652a2dcfbce6074bef729f4d9639",
+   "v0.2.0": {
+    "files": 3,
+    "calls": 10,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 3,
+    "calls": 10,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 3,
+    "calls": 10,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "numpy/numpy",
+   "sha": "0b49d69f4b406db6ca8279419264fa34f20553e4",
+   "v0.2.0": {
+    "files": 24,
+    "calls": 127,
+    "mismatches": 1,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 24,
+    "calls": 127,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 24,
+    "calls": 127,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "nushell/nushell",
+   "sha": "4240bfb7b1100c5e5481df93003639dd54d0d680",
+   "v0.2.0": {
+    "files": 5,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 5,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 5,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "nuxt/nuxt",
+   "sha": "ba5fba8c78ab16524c18e8c7dffbdcb1e5e1d938",
+   "v0.2.0": {
+    "files": 25,
+    "calls": 79,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 25,
+    "calls": 79,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 25,
+    "calls": 79,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "open-telemetry/opentelemetry-collector",
+   "sha": "e0e814461f5596706cba167aafd97606fcab06aa",
+   "v0.2.0": {
+    "files": 37,
+    "calls": 127,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 37,
+    "calls": 127,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 37,
+    "calls": 127,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "open-telemetry/opentelemetry-python",
+   "sha": "2417c7a516416209470928788fc4c8ba7c6915a5",
+   "v0.2.0": {
+    "files": 17,
+    "calls": 1393,
+    "mismatches": 0,
+    "errors": 3,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 17,
+    "calls": 1396,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 17,
+    "calls": 1396,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "opentofu/opentofu",
+   "sha": "923192f45336aaa1b658f558466fbe8ef192ffcf",
+   "v0.2.0": {
+    "files": 11,
+    "calls": 79,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 11,
+    "calls": 79,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 11,
+    "calls": 79,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "pallets/flask",
+   "sha": "d086db856be187255b8ec61ef409357393020f32",
+   "v0.2.0": {
+    "files": 5,
+    "calls": 21,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 5,
+    "calls": 21,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 5,
+    "calls": 21,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "pre-commit/pre-commit",
+   "sha": "e2d26b6868e6eeb7cced42d72e49efb5530876d4",
+   "v0.2.0": {
+    "files": 2,
+    "calls": 10,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 2,
+    "calls": 10,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 2,
+    "calls": 10,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "psf/black",
+   "sha": "11cff1312bf96e02bce9a467d0b5a2dd65300642",
+   "v0.2.0": {
+    "files": 13,
+    "calls": 74,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 13,
+    "calls": 74,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 13,
+    "calls": 74,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "psf/requests",
+   "sha": "611c6162cbc4ac2020a2f91c7cfa4f3abf9bbb60",
+   "v0.2.0": {
+    "files": 8,
+    "calls": 24,
+    "mismatches": 1,
+    "errors": 0,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 8,
+    "calls": 24,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 8,
+    "calls": 24,
+    "mismatches": 1,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "pylint-dev/pylint",
+   "sha": "1a60ec1900af753ff8e6f6344a6bdedfa833ca58",
+   "v0.2.0": {
+    "files": 15,
+    "calls": 102,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 15,
+    "calls": 102,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 15,
+    "calls": 102,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "PyO3/maturin",
+   "sha": "6fe12cbc0cf6ebcc1f09bf6d8cfbf36bda9d997f",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 82,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 82,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 82,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "PyO3/pyo3",
+   "sha": "196ca358aa86d59f0957db99fb304dc8d806121b",
+   "v0.2.0": {
+    "files": 11,
+    "calls": 127,
+    "mismatches": 0,
+    "errors": 17,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 11,
+    "calls": 144,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 11,
+    "calls": 144,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "pypa/cibuildwheel",
+   "sha": "b3395e271a35f73dad77f21802abe9b986dfe299",
+   "v0.2.0": {
+    "files": 6,
+    "calls": 44,
+    "mismatches": 0,
+    "errors": 5,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 6,
+    "calls": 49,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 6,
+    "calls": 49,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "pypa/pip",
+   "sha": "c88909029b3ad43e3e9bd7d47078f4548d59c348",
+   "v0.2.0": {
+    "files": 6,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 6,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 6,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "pypa/setuptools",
+   "sha": "4e612f9e44ecfad130d0b2a27a2dce0740599b4b",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 23,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 23,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 23,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "pytest-dev/pytest",
+   "sha": "c9c19f8e62c12834ad83193a1869cc82fe9c700e",
+   "v0.2.0": {
+    "files": 6,
+    "calls": 23,
+    "mismatches": 0,
+    "errors": 5,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 6,
+    "calls": 28,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 6,
+    "calls": 28,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "python-poetry/poetry",
+   "sha": "38a86661d2ae58694c76d0bb4e628e1400d6dc6f",
+   "v0.2.0": {
+    "files": 6,
+    "calls": 24,
+    "mismatches": 0,
+    "errors": 12,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 6,
+    "calls": 36,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 6,
+    "calls": 36,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "remix-run/react-router",
+   "sha": "a1422f12598bfa74b71aae8a07a62ccbf8b09f31",
+   "v0.2.0": {
+    "files": 19,
+    "calls": 452,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 19,
+    "calls": 452,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 19,
+    "calls": 452,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "renovatebot/renovate",
+   "sha": "bd1e0dd52ca1ae7518eb3141134d82c33249b30e",
+   "v0.2.0": {
+    "files": 21,
+    "calls": 91,
+    "mismatches": 0,
+    "errors": 19,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 21,
+    "calls": 110,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 21,
+    "calls": 110,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "rust-lang/cargo",
+   "sha": "01b026f0a6119442b1104b7eec298da835b22d5b",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 24,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 24,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 24,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "rust-lang/rust-analyzer",
+   "sha": "dd5ed69d4b5b26fe7f91013b1d02608cd37ae199",
+   "v0.2.0": {
+    "files": 10,
+    "calls": 48,
+    "mismatches": 0,
+    "errors": 1,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 10,
+    "calls": 49,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 10,
+    "calls": 49,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "scikit-learn/scikit-learn",
+   "sha": "d0e22aee7bbef7b310a2f08227c214ff6df9a526",
+   "v0.2.0": {
+    "files": 22,
+    "calls": 85,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 22,
+    "calls": 85,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 22,
+    "calls": 85,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "serde-rs/serde",
+   "sha": "6693a89cca77e0151437da1c7f890090b9ebf04c",
+   "v0.2.0": {
+    "files": 1,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 1,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 1,
+    "calls": 25,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "sharkdp/bat",
+   "sha": "dd3d1b8cdb0d089f90420d1ba743b8ead3ad77ad",
+   "v0.2.0": {
+    "files": 3,
+    "calls": 22,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 3,
+    "calls": 22,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 3,
+    "calls": 22,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "sharkdp/fd",
+   "sha": "14dcd92fb76ca0ebc2e82671a275f67c790d25fc",
+   "v0.2.0": {
+    "files": 1,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 1,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 1,
+    "calls": 14,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "sigstore/cosign",
+   "sha": "d2c842da77ed763d290f8358c31533dce8fd2177",
+   "v0.2.0": {
+    "files": 18,
+    "calls": 61,
+    "mismatches": 2,
+    "errors": 2,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 18,
+    "calls": 61,
+    "mismatches": 2,
+    "errors": 2,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 18,
+    "calls": 61,
+    "mismatches": 1,
+    "errors": 2,
+    "skipped": 0,
+    "advisories": 1,
+    "exit_code": 1
+   }
+  },
+  {
+   "repo": "slsa-framework/slsa-github-generator",
+   "sha": "0e6b7f6378de8afbc8b31f7f6f820efc6d186552",
+   "v0.2.0": {
+    "files": 29,
+    "calls": 205,
+    "mismatches": 2,
+    "errors": 30,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 29,
+    "calls": 215,
+    "mismatches": 2,
+    "errors": 0,
+    "skipped": 20,
+    "advisories": 0,
+    "exit_code": 1
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 29,
+    "calls": 215,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 20,
+    "advisories": 2,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "sphinx-doc/sphinx",
+   "sha": "b04a2101295ac3fb725b16111eda0284b6da4cca",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 64,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 64,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 64,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "starship/starship",
+   "sha": "df688000684138943610bbaa2a6c454db6987d48",
+   "v0.2.0": {
+    "files": 8,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 8,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 8,
+    "calls": 56,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "super-linter/super-linter",
+   "sha": "1852d65d9b4e8a34bf7f290522253b84def5898e",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 44,
+    "mismatches": 0,
+    "errors": 1,
+    "exit_code": 1
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 45,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 45,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "sha": "86eb09b76ef9c81e8b34adf7eaaf63974a66aaa9",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 27,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 27,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 27,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "tailwindlabs/tailwindcss",
+   "sha": "fa81d697fe572a10ac150d18964a093a7a874081",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 44,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 44,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 44,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "tauri-apps/tauri",
+   "sha": "461221feb6d5636da732278eb4cbd483553c3caa",
+   "v0.2.0": {
+    "files": 21,
+    "calls": 117,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 21,
+    "calls": 117,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 21,
+    "calls": 117,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "tokio-rs/tokio",
+   "sha": "52ac7816230efabcae6fcc09cbe7ae630a48eddf",
+   "v0.2.0": {
+    "files": 7,
+    "calls": 184,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 7,
+    "calls": 184,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 7,
+    "calls": 184,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "tox-dev/tox",
+   "sha": "8abc0f1d310f203162aefd09264dcfcc1fc44adb",
+   "v0.2.0": {
+    "files": 4,
+    "calls": 16,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 4,
+    "calls": 16,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 4,
+    "calls": 16,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "traefik/traefik",
+   "sha": "65afa7ef5788e1bbbb4f2185d05ab6d473f06ee5",
+   "v0.2.0": {
+    "files": 17,
+    "calls": 81,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 17,
+    "calls": 81,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 17,
+    "calls": 81,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "vitest-dev/vitest",
+   "sha": "9a04899cba636a37f2522409d4744abffd49cc67",
+   "v0.2.0": {
+    "files": 15,
+    "calls": 70,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 15,
+    "calls": 70,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 15,
+    "calls": 70,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  },
+  {
+   "repo": "vuejs/core",
+   "sha": "bf5f0dd877dd3c23ce85c2cbc1dd771567e84c8c",
+   "v0.2.0": {
+    "files": 8,
+    "calls": 42,
+    "mismatches": 0,
+    "errors": 0,
+    "exit_code": 0
+   },
+   "v0.3.0": {
+    "files": 8,
+    "calls": 42,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   },
+   "v0.3.0 --lenient-required": {
+    "files": 8,
+    "calls": 42,
+    "mismatches": 0,
+    "errors": 0,
+    "skipped": 0,
+    "advisories": 0,
+    "exit_code": 0
+   }
+  }
+ ],
+ "findings": {
+  "v0.2.0": [
+   {
+    "repo": "aio-libs/aiohttp",
+    "workflow": ".github/workflows/ci-cd.yml",
+    "line": 804,
+    "uses": "aio-libs/create-release@v1.6.6",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "pypi_token"
+    ]
+   },
+   {
+    "repo": "astral-sh/ruff",
+    "workflow": ".github/workflows/ci.yaml",
+    "line": 261,
+    "uses": "cargo-bins/cargo-binstall@main",
+    "kind": "action",
+    "unknown_inputs": [
+     "tool"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "clap-rs/clap",
+    "workflow": ".github/workflows/ci.yml",
+    "line": 286,
+    "uses": "actions/upload-code-coverage@d8e329117199404bba6fc81efe8093dc7c015e34",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "label"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/_load_env.yml",
+    "line": 48,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/_release_task.yml",
+    "line": 55,
+    "uses": "envoyproxy/toolshed/actions/github/pr@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [
+     "append-commit-message"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/envoy-dependency.yml",
+    "line": 57,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/envoy-dependency.yml",
+    "line": 57,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/envoy-release.yml",
+    "line": 58,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "hashicorp/terraform",
+    "workflow": ".github/workflows/build.yml",
+    "line": 85,
+    "uses": "hashicorp/actions-generate-metadata@aff2981e4d616c852cf7652a8019e719e7a1cce0",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "repository"
+    ]
+   },
+   {
+    "repo": "jupyterlab/jupyterlab",
+    "workflow": ".github/workflows/lock.yml",
+    "line": 17,
+    "uses": "dessant/lock-threads@v4",
+    "kind": "action",
+    "unknown_inputs": [
+     "issue-lock-inactive-days",
+     "issue-lock-labels",
+     "pr-lock-inactive-days",
+     "pr-lock-labels"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "numpy/numpy",
+    "workflow": ".github/workflows/cygwin.yml",
+    "line": 32,
+    "uses": "egor-tensin/setup-cygwin@fca9069f92361187d4abfaa5d8a7490e435d8349",
+    "kind": "action",
+    "unknown_inputs": [
+     "platform"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "psf/requests",
+    "workflow": ".github/workflows/lock-issues.yml",
+    "line": 16,
+    "uses": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c",
+    "kind": "action",
+    "unknown_inputs": [
+     "issue-lock-inactive-days",
+     "pr-lock-inactive-days"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "sigstore/cosign",
+    "workflow": ".github/workflows/kind-verify-attestation.yaml",
+    "line": 60,
+    "uses": "mikefarah/yq@42e7c3cdf08ccd664875d7ac685c7414b61962be",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "cmd"
+    ]
+   },
+   {
+    "repo": "sigstore/cosign",
+    "workflow": ".github/workflows/kind-verify-attestation.yaml",
+    "line": 67,
+    "uses": "sigstore/scaffolding/actions/setup@main",
+    "kind": "action",
+    "unknown_inputs": [
+     "legacy-variables"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "slsa-framework/slsa-github-generator",
+    "workflow": ".github/workflows/delegator_generic_slsa3.yml",
+    "line": 174,
+    "uses": "slsa-framework/slsa-github-generator/.github/actions/secure-project-checkout@main",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "path"
+    ]
+   },
+   {
+    "repo": "slsa-framework/slsa-github-generator",
+    "workflow": ".github/workflows/delegator_lowperms-generic_slsa3.yml",
+    "line": 177,
+    "uses": "slsa-framework/slsa-github-generator/.github/actions/secure-project-checkout@main",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "path"
+    ]
+   }
+  ],
+  "v0.3.0": [
+   {
+    "repo": "aio-libs/aiohttp",
+    "workflow": ".github/workflows/ci-cd.yml",
+    "line": 804,
+    "uses": "aio-libs/create-release@v1.6.6",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "pypi_token"
+    ]
+   },
+   {
+    "repo": "astral-sh/ruff",
+    "workflow": ".github/workflows/ci.yaml",
+    "line": 261,
+    "uses": "cargo-bins/cargo-binstall@main",
+    "kind": "action",
+    "unknown_inputs": [
+     "tool"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "clap-rs/clap",
+    "workflow": ".github/workflows/ci.yml",
+    "line": 286,
+    "uses": "actions/upload-code-coverage@d8e329117199404bba6fc81efe8093dc7c015e34",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "label"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/_load_env.yml",
+    "line": 70,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/_release_task.yml",
+    "line": 301,
+    "uses": "envoyproxy/toolshed/actions/github/pr@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [
+     "append-commit-message"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/envoy-dependency.yml",
+    "line": 90,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/envoy-dependency.yml",
+    "line": 362,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/envoy-release.yml",
+    "line": 193,
+    "uses": "envoyproxy/toolshed/actions/github/checkout@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "config"
+    ]
+   },
+   {
+    "repo": "hashicorp/terraform",
+    "workflow": ".github/workflows/build.yml",
+    "line": 85,
+    "uses": "hashicorp/actions-generate-metadata@aff2981e4d616c852cf7652a8019e719e7a1cce0",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "repository"
+    ]
+   },
+   {
+    "repo": "jupyterlab/jupyterlab",
+    "workflow": ".github/workflows/lock.yml",
+    "line": 17,
+    "uses": "dessant/lock-threads@v4",
+    "kind": "action",
+    "unknown_inputs": [
+     "issue-lock-inactive-days",
+     "issue-lock-labels",
+     "pr-lock-inactive-days",
+     "pr-lock-labels"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "numpy/numpy",
+    "workflow": ".github/workflows/cygwin.yml",
+    "line": 32,
+    "uses": "egor-tensin/setup-cygwin@fca9069f92361187d4abfaa5d8a7490e435d8349",
+    "kind": "action",
+    "unknown_inputs": [
+     "platform"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "psf/requests",
+    "workflow": ".github/workflows/lock-issues.yml",
+    "line": 16,
+    "uses": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c",
+    "kind": "action",
+    "unknown_inputs": [
+     "issue-lock-inactive-days",
+     "pr-lock-inactive-days"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "sigstore/cosign",
+    "workflow": ".github/workflows/kind-verify-attestation.yaml",
+    "line": 60,
+    "uses": "mikefarah/yq@42e7c3cdf08ccd664875d7ac685c7414b61962be",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "cmd"
+    ]
+   },
+   {
+    "repo": "sigstore/cosign",
+    "workflow": ".github/workflows/kind-verify-attestation.yaml",
+    "line": 67,
+    "uses": "sigstore/scaffolding/actions/setup@main",
+    "kind": "action",
+    "unknown_inputs": [
+     "legacy-variables"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "slsa-framework/slsa-github-generator",
+    "workflow": ".github/workflows/delegator_generic_slsa3.yml",
+    "line": 174,
+    "uses": "slsa-framework/slsa-github-generator/.github/actions/secure-project-checkout@main",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "path"
+    ]
+   },
+   {
+    "repo": "slsa-framework/slsa-github-generator",
+    "workflow": ".github/workflows/delegator_lowperms-generic_slsa3.yml",
+    "line": 177,
+    "uses": "slsa-framework/slsa-github-generator/.github/actions/secure-project-checkout@main",
+    "kind": "action",
+    "unknown_inputs": [],
+    "missing_required_inputs": [
+     "path"
+    ]
+   }
+  ],
+  "v0.3.0 --lenient-required": [
+   {
+    "repo": "astral-sh/ruff",
+    "workflow": ".github/workflows/ci.yaml",
+    "line": 261,
+    "uses": "cargo-bins/cargo-binstall@main",
+    "kind": "action",
+    "unknown_inputs": [
+     "tool"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "envoyproxy/envoy",
+    "workflow": ".github/workflows/_release_task.yml",
+    "line": 301,
+    "uses": "envoyproxy/toolshed/actions/github/pr@e147a4bd976af564a93ba9fa5166cb8c42e98ec3",
+    "kind": "action",
+    "unknown_inputs": [
+     "append-commit-message"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "jupyterlab/jupyterlab",
+    "workflow": ".github/workflows/lock.yml",
+    "line": 17,
+    "uses": "dessant/lock-threads@v4",
+    "kind": "action",
+    "unknown_inputs": [
+     "issue-lock-inactive-days",
+     "issue-lock-labels",
+     "pr-lock-inactive-days",
+     "pr-lock-labels"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "numpy/numpy",
+    "workflow": ".github/workflows/cygwin.yml",
+    "line": 32,
+    "uses": "egor-tensin/setup-cygwin@fca9069f92361187d4abfaa5d8a7490e435d8349",
+    "kind": "action",
+    "unknown_inputs": [
+     "platform"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "psf/requests",
+    "workflow": ".github/workflows/lock-issues.yml",
+    "line": 16,
+    "uses": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c",
+    "kind": "action",
+    "unknown_inputs": [
+     "issue-lock-inactive-days",
+     "pr-lock-inactive-days"
+    ],
+    "missing_required_inputs": []
+   },
+   {
+    "repo": "sigstore/cosign",
+    "workflow": ".github/workflows/kind-verify-attestation.yaml",
+    "line": 67,
+    "uses": "sigstore/scaffolding/actions/setup@main",
+    "kind": "action",
+    "unknown_inputs": [
+     "legacy-variables"
+    ],
+    "missing_required_inputs": []
+   }
+  ]
+ },
+ "errors_v0.3.0": [
+  {
+   "repo": "goreleaser/goreleaser",
+   "workflow": ".github/workflows/build.yml",
+   "line": 20,
+   "uses": "caarlos0/meta/.github/workflows/govulncheck.yml@main",
+   "error": "HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "goreleaser/goreleaser",
+   "workflow": ".github/workflows/build.yml",
+   "line": 51,
+   "uses": "cachix/install-nix-action@V27",
+   "error": "Could not fetch action.yml/action.yaml for cachix/install-nix-action@V27: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "goreleaser/goreleaser",
+   "workflow": ".github/workflows/docs.yml",
+   "line": 23,
+   "uses": "cachix/install-nix-action@V27",
+   "error": "Could not fetch action.yml/action.yaml for cachix/install-nix-action@V27: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "goreleaser/goreleaser",
+   "workflow": ".github/workflows/generate.yml",
+   "line": 31,
+   "uses": "cachix/install-nix-action@V27",
+   "error": "Could not fetch action.yml/action.yaml for cachix/install-nix-action@V27: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "goreleaser/goreleaser",
+   "workflow": ".github/workflows/nightly-oss.yml",
+   "line": 36,
+   "uses": "cachix/install-nix-action@V27",
+   "error": "Could not fetch action.yml/action.yaml for cachix/install-nix-action@V27: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "goreleaser/goreleaser",
+   "workflow": ".github/workflows/release.yml",
+   "line": 104,
+   "uses": "cachix/install-nix-action@V27",
+   "error": "Could not fetch action.yml/action.yaml for cachix/install-nix-action@V27: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "jupyterlab/jupyterlab",
+   "workflow": ".github/workflows/linuxtests.yml",
+   "line": 91,
+   "uses": "jupyterlab/maintainer-tools/.github/actions/install-minimums@v1",
+   "error": "Could not fetch action.yml/action.yaml for jupyterlab/maintainer-tools/.github/actions/install-minimums@v1: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "workflow": ".github/workflows/_refresh_model_profiles.yml",
+   "line": 122,
+   "uses": "astral-sh/setup-uv@0ca8f610542aa7f4acaf39e65cf4eb3c35091883",
+   "error": "Could not fetch action.yml/action.yaml for astral-sh/setup-uv@0ca8f610542aa7f4acaf39e65cf4eb3c35091883: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "workflow": ".github/workflows/check_versions.yml",
+   "line": 28,
+   "uses": "astral-sh/setup-uv@0ca8f610542aa7f4acaf39e65cf4eb3c35091883",
+   "error": "Could not fetch action.yml/action.yaml for astral-sh/setup-uv@0ca8f610542aa7f4acaf39e65cf4eb3c35091883: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "workflow": ".github/workflows/codspeed.yml",
+   "line": 68,
+   "uses": "astral-sh/setup-uv@0ca8f610542aa7f4acaf39e65cf4eb3c35091883",
+   "error": "Could not fetch action.yml/action.yaml for astral-sh/setup-uv@0ca8f610542aa7f4acaf39e65cf4eb3c35091883: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "workflow": ".github/workflows/codspeed.yml",
+   "line": 79,
+   "uses": "CodSpeedHQ/action@a50965600eafa04edcd6717761f55b77e52aafbd",
+   "error": "Could not fetch action.yml/action.yaml for CodSpeedHQ/action@a50965600eafa04edcd6717761f55b77e52aafbd: HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "sigstore/cosign",
+   "workflow": ".github/workflows/cut-release.yml",
+   "line": 24,
+   "uses": "sigstore/sigstore/.github/workflows/reusable-release.yml@main",
+   "error": "HTTP Error 404: Not Found"
+  },
+  {
+   "repo": "sigstore/cosign",
+   "workflow": ".github/workflows/e2e-tests-kms.yml",
+   "line": 56,
+   "uses": "innovationnorway/setup-vault@v1",
+   "error": "Could not fetch action.yml/action.yaml for innovationnorway/setup-vault@v1: HTTP Error 404: Not Found"
+  }
+ ],
+ "caveats": [
+  "No workflow was run. Every result is a comparison of names in files.",
+  "Each row describes one pinned commit, with tags and branches as they resolved on 2026-12-22. It is not a statement about a project's current branch.",
+  "The 81 repositories are not a random sample.",
+  "Everything was fetched without a token from raw.githubusercontent.com."
+ ]
+}
