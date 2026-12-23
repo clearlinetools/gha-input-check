@@ -7,7 +7,7 @@
 - **Unknown inputs**: a key under `with:` that the target does not declare. On an action the runner prints `Unexpected input(s)` and ignores the key. On a reusable workflow GitHub documents an error.
 - **Missing required inputs**: an input declared `required: true` with no `default:` that the caller does not pass.
 
-One Python file, MIT license, runs locally, as a GitHub Action or as a pre-commit hook. Current release: **v0.3.1** (adds the pre-commit hook; `gha_input_check.py` is unchanged from v0.3.0 and still prints `0.3.0` for `--version`).
+One Python file, MIT license, runs locally, as a GitHub Action or as a pre-commit hook. Current release: **v0.4.0** (adds `workflow_call` `secrets:` contract checking for local and remote reusable workflows; use `--no-secrets` or `check-secrets: "false"` for v0.3.x behavior).
 
 - No install: [try the free browser checker](https://clearlinetools.github.io/gha-contract-guard-lab.html). Paste two YAML files; the page works offline and sends nothing.
 - Background: [seven input pitfalls with reusable workflows and actions](https://clearlinetools.github.io/blog/gha-reusable-workflow-input-pitfalls.html)
@@ -301,3 +301,18 @@ Remote targets are fetched from GitHub, so the hook needs network access. Set `G
 ```
 
 Add `--offline` to make no network requests at all. It then reads local targets and that cache only, and a remote target that is not in the cache is reported as an error and blocks the commit.
+
+
+## Secrets passed to reusable workflows (v0.4.0+)
+
+Since v0.4.0, a job that calls a reusable workflow also has its `secrets:` block compared with
+`on.workflow_call.secrets` of the called workflow at the exact ref called (both local `./` / `$/` and remote `owner/repo/.github/workflows/file.yml@ref`).
+
+| Finding | When | SARIF rule |
+| --- | --- | --- |
+| `unknown_secret` | The job passes a secret name not declared under `on.workflow_call.secrets`. | `unknown-secret` (error) |
+| `missing_required_secret` | The called workflow declares a secret with `required: true` and the job omits it. | `missing-required-secret` (error) |
+
+- `secrets: inherit` is skipped (matches GitHub's workflow parser `actions/languageservices` `secrets.ts`).
+- Secret names are compared case-insensitively; only names and line numbers are reported (never secret values or expressions).
+- Pass `--no-secrets` (CLI) or `check-secrets: "false"` (GitHub Action) to skip secrets validation and match v0.3.x exit codes.

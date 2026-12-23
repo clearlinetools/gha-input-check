@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MIT-licensed CLI: check GitHub Actions caller `with:` inputs against remote or local targets.
+"""MIT-licensed CLI: check GitHub Actions caller `with:` inputs and reusable-workflow `secrets:`
+against remote or local targets.
 
 Resolves `uses:` targets for:
   - Reusable workflows: owner/repo/.github/workflows/<file>.yml@<ref>  (exact-case input names)
@@ -13,7 +14,14 @@ Usage:
   python3 gha_input_check.py .github/workflows --sarif gha-inputs.sarif --warn-unpinned
   python3 gha_input_check.py .github/workflows --cache-dir .gha-cache --offline
 
-Exit codes: 0 = clean, 1 = mismatch or unresolved target, 2 = usage error.
+Since v0.4.0 a job that calls a reusable workflow also has its `secrets:` mapping compared with the
+target's `on.workflow_call.secrets` (names case-insensitive): a passed name the target does not
+declare is an unknown secret, and a `required: true` secret that is not passed is a missing required
+secret. `secrets: inherit` passes everything and is never reported. Actions have no secrets contract,
+so steps are not checked. Results are listed separately (`secret_findings`); `findings` and
+`mismatch_count` keep their v0.3.0 meaning (`with:` inputs only). `--no-secrets` turns the check off.
+
+Exit codes: 0 = clean, 1 = mismatch (input or secret) or unresolved target, 2 = usage error.
 `--warn-unpinned` findings, advisories, skipped run-time paths and stale-cache notices never change
 the exit code. A reusable-workflow input that is `required: true` with a `default` and is not passed
 is an advisory. With `--lenient-required`, a `required: true` action input that is not passed is an
@@ -41,7 +49,7 @@ from typing import Any, Iterator
 
 import yaml
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 INFO_URI = "https://github.com/clearlinetools/gha-input-check"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -89,6 +97,19 @@ RULES: list[tuple[str, str, str, str]] = [
         "The called workflow declares this input as `required: true` and also gives it a `default`. "
         "GitHub's workflow parser reports a required input that is not passed even when a default "
         "exists, while other linters accept it. Pass the input explicitly to avoid the ambiguity.",
+    ),
+    (
+        "unknown-secret", "error",
+        "Secret is not declared by the called reusable workflow",
+        "The `secrets:` key is not declared under `on.workflow_call.secrets` of the called workflow at the "
+        "referenced version. Names are compared case-insensitively. Rename or remove the key, or declare "
+        "the secret in the called workflow.",
+    ),
+    (
+        "missing-required-secret", "error",
+        "Required secret is not passed to the called reusable workflow",
+        "The called workflow declares this secret as `required: true`, but the calling job neither passes "
+        "it under `secrets:` nor uses `secrets: inherit`.",
     ),
 ]
 
@@ -150,6 +171,42 @@ def _extract_workflow_call_inputs(doc: dict[str, Any]) -> dict[str, Any] | None:
     wc = on_block["workflow_call"]  # BaseLoader yields "" for an empty value
     inputs = wc.get("inputs") if isinstance(wc, dict) else None
     return inputs if isinstance(inputs, dict) else {}
+
+
+def _extract_workflow_call_secrets(doc: dict[str, Any]) -> dict[str, Any] | None:
+    """`on.workflow_call.secrets` of a parsed workflow: {} when none are declared, None when the
+    document has no workflow_call trigger."""
+    on_block = doc.get("on")
+    if on_block == "workflow_call":
+        return {}
+    if isinstance(on_block, list):
+        return {} if "workflow_call" in on_block else None
+    if not isinstance(on_block, dict) or "workflow_call" not in on_block:
+        return None
+    wc = on_block["workflow_call"]
+    secrets = wc.get("secrets") if isinstance(wc, dict) else None
+    return secrets if isinstance(secrets, dict) else {}
+
+
+def compare_call_secrets(secrets_map: dict[str, Any], target_doc: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Return (unknown_secret_names, missing_required_secret_names) for one reusable-workflow call.
+
+    secrets_map holds the names the calling job passes under `secrets:` ({} when it passes none); do
+    not call this for `secrets: inherit`. Both sides are lower-cased, as GitHub's workflow parser does
+    (actions/languageservices workflow-parser/src/model/converter/job/secrets.ts). Unknown names keep
+    the caller's spelling and missing names keep the target's. A declared secret needs `required: true`
+    to be reported as missing; secrets have no `default`.
+    """
+    declared = _extract_workflow_call_secrets(target_doc)
+    if declared is None:
+        raise ValueError("Target workflow does not declare on.workflow_call")
+    sent_keys = [str(k) for k in (secrets_map or {}).keys()]
+    declared_lower = {str(k).lower() for k in declared}
+    sent_lower = {k.lower() for k in sent_keys}
+    unknown = sorted(k for k in sent_keys if k.lower() not in declared_lower)
+    missing = sorted(str(k) for k, spec in declared.items()
+                     if _is_required(spec) and str(k).lower() not in sent_lower)
+    return unknown, missing
 
 
 def _is_docker_action(doc: dict[str, Any]) -> bool:
@@ -445,6 +502,8 @@ def _iter_calls_ctx(root: yaml.Node) -> Iterator[dict[str, Any]]:
                 yield {
                     "job": job_id, "step": None, "call_kind": "workflow", "uses_key": job["uses"][0],
                     "uses_node": job["uses"][1], "with_node": job["with"][1] if "with" in job else None,
+                    "secrets_key": job["secrets"][0] if "secrets" in job else None,
+                    "secrets_node": job["secrets"][1] if "secrets" in job else None,
                     "checkouts": [],
                 }
             if "steps" in job:
@@ -491,6 +550,46 @@ def _collect_files(paths: list[pathlib.Path]) -> list[pathlib.Path]:
     return list(found.values())
 
 
+def _check_call_secrets(
+    src: _Source,
+    call: dict[str, Any],
+    where: dict[str, Any],
+    target_doc: dict[str, Any],
+    findings: list[dict[str, Any]],
+    errors: list[dict[str, Any]],
+    stats: dict[str, int],
+) -> None:
+    """Compare one job-level call's `secrets:` with the resolved reusable workflow."""
+    node = call.get("secrets_node")
+    stats["workflow_calls"] += 1
+    declared = _extract_workflow_call_secrets(target_doc) or {}
+    stats["names_declared"] += len(declared)
+    stats["names_required"] += sum(1 for spec in declared.values() if _is_required(spec))
+    if isinstance(node, yaml.ScalarNode) and node.value == "inherit":
+        stats["inherit"] += 1  # every secret of the caller is passed: nothing can be unknown or missing
+        return
+    if isinstance(node, yaml.MappingNode):
+        stats["mapping"] += 1
+        nodes = _node_map(node)
+    elif node is None or (isinstance(node, yaml.ScalarNode) and node.value in ("", "~", "null")):
+        stats["none"] += 1
+        nodes = {}
+    else:
+        errors.append({**where, "region": src.region(call["secrets_key"]),
+                       "error": "`secrets` is neither a mapping nor `inherit`"})
+        return
+    stats["names_passed"] += len(nodes)
+    unknown, missing = compare_call_secrets(nodes, target_doc)
+    if unknown or missing:
+        findings.append({
+            **where,
+            "kind": "workflow",
+            "unknown_secrets": unknown,
+            "missing_required_secrets": missing,
+            "unknown_secret_regions": {k: src.region(nodes[k][0]) for k in unknown},
+        })
+
+
 def check_workflows(
     paths: list[pathlib.Path],
     *,
@@ -502,8 +601,13 @@ def check_workflows(
     lenient_required: bool = False,
     cache_max_age_hours: float | None = DEFAULT_CACHE_MAX_AGE_HOURS,
     fetcher=fetch_remote_file,
+    check_secrets: bool = True,
 ) -> dict[str, Any]:
     files = _collect_files(paths)
+    secret_findings: list[dict[str, Any]] = []
+    secret_errors: list[dict[str, Any]] = []
+    secret_stats = {"workflow_calls": 0, "inherit": 0, "mapping": 0, "none": 0,
+                    "names_passed": 0, "names_declared": 0, "names_required": 0}
     findings: list[dict[str, Any]] = []
     advisories: list[dict[str, Any]] = []
     errors: list[dict[str, Any]] = []
@@ -588,8 +692,12 @@ def check_workflows(
                     "missing_required_inputs": missing,
                     "unknown_input_regions": {k: src.region(with_nodes[k][0]) for k in unknown},
                 })
+            if check_secrets and kind == "workflow":
+                # Evaluated after, and apart from, the `with:` comparison so that nothing here can
+                # change `findings`, `errors` or `calls_checked`.
+                _check_call_secrets(src, call, where, target_doc, secret_findings, secret_errors, secret_stats)
 
-    result = {
+    result: dict[str, Any] = {
         "files_checked": len(files),
         "calls_checked": checked_calls,
         "mismatch_count": len(findings),
@@ -601,6 +709,12 @@ def check_workflows(
         "advisories": advisories,
         "skipped": skipped,
     }
+    if check_secrets:
+        result["secret_mismatch_count"] = len(secret_findings)
+        result["secret_error_count"] = len(secret_errors)
+        result["secret_findings"] = secret_findings
+        result["secret_errors"] = secret_errors
+        result["secret_calls"] = secret_stats
     if cache_notes:
         result["stale_cache"] = cache_notes
     if warn_unpinned:
@@ -672,6 +786,22 @@ def to_sarif(result: dict[str, Any], *, repo_root: pathlib.Path) -> dict[str, An
             add("missing-required-input", level,
                 f"Required input {names(f['missing_required_inputs'])} is not passed to {target}.",
                 f, f["region"])
+    for f in result.get("secret_findings", []):
+        target = target_of(f)
+        by_line = {}
+        for key in f["unknown_secrets"]:
+            by_line.setdefault(f["unknown_secret_regions"][key]["startLine"], []).append(key)
+        for _line, keys in sorted(by_line.items()):
+            keys.sort(key=lambda k: f["unknown_secret_regions"][k].get("startColumn", 0))
+            add("unknown-secret", "error", f"Secret {names(keys)} is not declared by {target}.",
+                f, f["unknown_secret_regions"][keys[0]])
+        if f["missing_required_secrets"]:
+            add("missing-required-secret", "error",
+                f"Required secret {names(f['missing_required_secrets'])} is not passed to {target}.",
+                f, f["region"])
+    for e in result.get("secret_errors", []):
+        add("unresolved-target", "warning", f"Could not check the secrets passed to {e['uses']}: {e['error']}",
+            e, e["region"])
     for a in result.get("advisories", []):
         if a["rule"] == "missing-required-input":
             text = (f"Required input {names(a['inputs'])} is not passed to {target_of(a)}. "
@@ -755,6 +885,12 @@ def _print_summary(result: dict[str, Any], stream: Any) -> None:
             f"{result.get('skipped_count', 0)} call(s) skipped because the path only exists at run time.",
             file=stream,
         )
+    if result.get("secret_mismatch_count") or result.get("secret_error_count"):
+        print(
+            f"Secrets passed to reusable workflows: {result['secret_mismatch_count']} mismatch(es), "
+            f"{result['secret_error_count']} unreadable `secrets:` value(s).",
+            file=stream,
+        )
     for f in result["findings"]:
         parts = []
         if f["unknown_inputs"]:
@@ -763,7 +899,17 @@ def _print_summary(result: dict[str, Any], stream: Any) -> None:
         if f["missing_required_inputs"]:
             parts.append("missing_required=" + ",".join(f["missing_required_inputs"]))
         print(f"  [MISMATCH] {loc(f)} -> {f['uses']} ({'; '.join(parts)})", file=stream)
+    for f in result.get("secret_findings", []):
+        parts = []
+        if f["unknown_secrets"]:
+            parts.append("unknown_secret=" + ",".join(
+                f"{k} (line {f['unknown_secret_regions'][k]['startLine']})" for k in f["unknown_secrets"]))
+        if f["missing_required_secrets"]:
+            parts.append("missing_required_secret=" + ",".join(f["missing_required_secrets"]))
+        print(f"  [SECRET-MISMATCH] {loc(f)} -> {f['uses']} ({'; '.join(parts)})", file=stream)
     for e in result["errors"]:
+        print(f"  [ERROR] {loc(e)} {e.get('uses', '')}: {e['error']}", file=stream)
+    for e in result.get("secret_errors", []):
         print(f"  [ERROR] {loc(e)} {e.get('uses', '')}: {e['error']}", file=stream)
     for a in result.get("advisories", []):
         why = ("required by the action but not enforced by the runner"
@@ -779,7 +925,7 @@ def _print_summary(result: dict[str, Any], stream: Any) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Check GitHub Actions caller `with:` inputs against remote/local action.yml and workflow_call definitions."
+        description="Check GitHub Actions caller `with:` inputs and reusable-workflow `secrets:` against remote/local action.yml and workflow_call definitions."
     )
     ap.add_argument("paths", nargs="+", help="Workflow or composite action file(s), or a directory (e.g. .github/workflows)")
     ap.add_argument("--repo-root", default=".", help="Repository root for ./ local targets and SARIF paths")
@@ -787,6 +933,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true", help="Do not make network requests (use local files and --cache-dir only)")
     ap.add_argument("--warn-unpinned", action="store_true", help="Also report remote refs that are not 40-character commit SHAs (exit code unchanged)")
     ap.add_argument("--lenient-required", action="store_true", help="Report required action inputs that are not passed as advisories (exit code unchanged) instead of mismatches; the runner does not check `required` for action inputs")
+    ap.add_argument("--no-secrets", action="store_true", help="Do not compare `secrets:` of reusable-workflow calls with on.workflow_call.secrets (v0.3.0 behaviour)")
     ap.add_argument("--cache-max-age", type=float, default=DEFAULT_CACHE_MAX_AGE_HOURS, metavar="HOURS", help="Refetch cached tag/branch targets older than HOURS (default 24; full-SHA refs never expire; a negative value disables expiry)")
     ap.add_argument("--json", action="store_true", help="Emit JSON output")
     ap.add_argument("--sarif", metavar="PATH", help="Write SARIF 2.1.0 to PATH, or '-' for stdout (summary goes to stderr)")
@@ -809,6 +956,7 @@ def main(argv: list[str] | None = None) -> int:
         warn_unpinned=args.warn_unpinned,
         lenient_required=args.lenient_required,
         cache_max_age_hours=None if args.cache_max_age < 0 else args.cache_max_age,
+        check_secrets=not args.no_secrets,
     )
 
     if args.sarif:
@@ -818,7 +966,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         _print_summary(result, sys.stderr if args.sarif == "-" else sys.stdout)
 
-    return 1 if (result["mismatch_count"] > 0 or result["error_count"] > 0) else 0
+    failed = (result["mismatch_count"] > 0 or result["error_count"] > 0
+              or result.get("secret_mismatch_count", 0) > 0 or result.get("secret_error_count", 0) > 0)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

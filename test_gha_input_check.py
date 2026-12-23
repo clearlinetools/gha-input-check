@@ -424,7 +424,7 @@ class TestSarif(GhaCase):
         self.assertEqual(doc["version"], "2.1.0")
         self.assertTrue(doc["$schema"].endswith("sarif-2.1.0.json"))
         driver = doc["runs"][0]["tool"]["driver"]
-        self.assertEqual((driver["name"], driver["version"]), ("gha-input-check", "0.3.0"))
+        self.assertEqual((driver["name"], driver["version"]), ("gha-input-check", "0.4.0"))
         for r in doc["runs"][0]["results"]:
             self.assertEqual(driver["rules"][r["ruleIndex"]]["id"], r["ruleId"])
             self.assertIn(r["level"], ("error", "warning", "note"))
@@ -529,6 +529,222 @@ class TestSarif(GhaCase):
         wf = self.write("w.yml", "jobs: {}\n")
         self.assertEqual(self.run_cli(wf, "--json", "--sarif", "-")[0], 2)
         self.assertEqual(self.run_cli(self.root / "missing")[0], 2)
+
+
+# --------------------------------------------------------------------------- v0.4.0: secrets contract
+
+LOCAL = "./.github/workflows/t.yml"
+SECRET_TARGET = """on:
+  workflow_call:
+    inputs:
+      env: {type: string, required: false}
+    secrets:
+      NPM_TOKEN:
+        required: true
+      SLACK_URL:
+        required: false
+      bare:
+jobs: {}
+"""
+
+
+class TestSecretsContract(GhaCase):
+    """`secrets:` of a job that calls a reusable workflow, against on.workflow_call.secrets (v0.4.0)."""
+
+    def call(self, secrets: str = "", target: str = SECRET_TARGET, uses: str = LOCAL, **kw) -> dict:
+        self.write(".github/workflows/t.yml", target)
+        return self.check(f"on: push\njobs:\n  rel:\n    uses: {uses}\n{secrets}", **kw)
+
+    def secret_keys(self, res: dict) -> list[str]:
+        return sorted(
+            [f"{f['job']}:unknown_secret:{k}" for f in res["secret_findings"] for k in f["unknown_secrets"]]
+            + [f"{f['job']}:missing_required_secret:{k}" for f in res["secret_findings"]
+               for k in f["missing_required_secrets"]])
+
+    def test_unknown_secret_is_reported_with_its_line(self):
+        res = self.call("    secrets:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}\n      NPM_TOKN: x\n")
+        self.assertEqual((res["secret_mismatch_count"], res["mismatch_count"], res["error_count"]), (1, 0, 0))
+        finding = res["secret_findings"][0]
+        self.assertEqual(set(finding), {"workflow", "job", "step", "uses", "region", "kind", "unknown_secrets",
+                                        "missing_required_secrets", "unknown_secret_regions"})
+        self.assertEqual((finding["kind"], finding["job"], finding["step"]), ("workflow", "rel", None))
+        self.assertEqual((finding["unknown_secrets"], finding["missing_required_secrets"]), (["NPM_TOKN"], []))
+        self.assertEqual(finding["unknown_secret_regions"]["NPM_TOKN"]["startLine"], 7)
+        self.assertEqual(finding["region"]["startLine"], 4)  # the `uses:` line
+
+    def test_missing_required_secret_is_reported(self):
+        for secrets in ("", "    secrets:\n      SLACK_URL: x\n"):
+            res = self.call(secrets)
+            self.assertEqual(self.secret_keys(res), ["rel:missing_required_secret:NPM_TOKEN"], secrets)
+            self.assertEqual(res["secret_findings"][0]["unknown_secret_regions"], {})
+
+    def test_secrets_inherit_is_never_reported(self):
+        for secrets in ("    secrets: inherit\n", "    secrets: 'inherit'\n", '    secrets: "inherit"\n'):
+            res = self.call(secrets)
+            self.assertEqual((res["secret_mismatch_count"], res["secret_error_count"]), (0, 0), secrets)
+            self.assertEqual(res["secret_calls"]["inherit"], 1)
+        # also when the target declares no secrets at all
+        res = self.call("    secrets: inherit\n", target="on: workflow_call\njobs: {}\n")
+        self.assertEqual((res["secret_mismatch_count"], res["calls_checked"]), (0, 1))
+
+    def test_secret_names_are_case_insensitive(self):
+        res = self.call("    secrets:\n      npm_token: x\n      Slack_Url: y\n      BARE: z\n")
+        self.assertEqual(res["secret_findings"], [])
+        res = self.call("    secrets:\n      DEPLOY_KEY: x\n",
+                        target="on:\n  workflow_call:\n    secrets:\n      deploy_key: {required: true}\njobs: {}\n")
+        self.assertEqual(res["secret_findings"], [])
+        # unknown names keep the caller's spelling, missing names the target's
+        res = self.call("    secrets:\n      Typo_Key: x\n",
+                        target="on:\n  workflow_call:\n    secrets:\n      Deploy_Key: {required: true}\njobs: {}\n")
+        self.assertEqual(self.secret_keys(res), ["rel:missing_required_secret:Deploy_Key", "rel:unknown_secret:Typo_Key"])
+
+    def test_empty_secrets_means_nothing_is_passed(self):
+        for secrets in ("    secrets:\n", "    secrets: {}\n", "    secrets: ~\n", "    secrets: null\n"):
+            res = self.call(secrets)
+            self.assertEqual(self.secret_keys(res), ["rel:missing_required_secret:NPM_TOKEN"], secrets)
+            self.assertEqual(res["secret_error_count"], 0)
+        res = self.call("    secrets:\n", target="on:\n  workflow_call:\n    secrets:\n      OPT: {required: false}\njobs: {}\n")
+        self.assertEqual(res["secret_findings"], [])
+
+    def test_yaml_aliases_in_secrets(self):
+        self.write(".github/workflows/t.yml", SECRET_TARGET)
+        res = self.check(
+            "on: push\nenv:\n  _I: &inh inherit\njobs:\n"
+            f"  a:\n    uses: {LOCAL}\n    secrets: &s\n      NPM_TOKEN: x\n      EXTRA: y\n"
+            f"  b:\n    uses: {LOCAL}\n    secrets: *s\n"
+            f"  c:\n    uses: {LOCAL}\n    secrets: *inh\n"
+        )
+        self.assertEqual(self.secret_keys(res), ["a:unknown_secret:EXTRA", "b:unknown_secret:EXTRA"])
+        self.assertEqual([f["unknown_secret_regions"]["EXTRA"]["startLine"] for f in res["secret_findings"]], [9, 9])
+        self.assertEqual([f["region"]["startLine"] for f in res["secret_findings"]], [6, 11])
+        self.assertEqual(res["secret_calls"]["inherit"], 1)
+        # SARIF: the two alias uses point at the same key line and collapse into one result
+        results = cli.to_sarif(res, repo_root=self.root)["runs"][0]["results"]
+        self.assertEqual([r["ruleId"] for r in results], ["unknown-secret"])
+
+    def test_target_without_declared_secrets(self):
+        for target in ("on: workflow_call\njobs: {}\n", "on: [push, workflow_call]\njobs: {}\n",
+                       "on:\n  workflow_call:\njobs: {}\n",
+                       "on:\n  workflow_call:\n    inputs:\n      env: {type: string}\njobs: {}\n"):
+            res = self.call("    secrets:\n      TOKEN: x\n", target=target)
+            self.assertEqual(self.secret_keys(res), ["rel:unknown_secret:TOKEN"], target)
+            self.assertEqual(self.secret_keys(self.call("", target=target)), [], target)
+
+    def test_declared_secret_without_required_true_is_optional(self):
+        target = ("on:\n  workflow_call:\n    secrets:\n      A:\n      B: {}\n      C: {description: d}\n"
+                  "      D: {required: false}\n      E: {required: 'true'}\n      F: {required: True}\n"
+                  "      G: {required: yes}\njobs: {}\n")
+        res = self.call("", target=target)
+        self.assertEqual(self.secret_keys(res), ["rel:missing_required_secret:E", "rel:missing_required_secret:F"])
+        self.assertEqual((res["secret_calls"]["names_declared"], res["secret_calls"]["names_required"]), (7, 2))
+
+    def test_actions_and_steps_have_no_secrets_contract(self):
+        self.remote["acme/tool/action.yml@v1"] = NODE_ACTION
+        self.write(".github/actions/a/action.yml", COMPOSITE)
+        res = self.check(
+            "on: push\njobs:\n  j:\n    secrets:\n      X: y\n    steps:\n"
+            "      - uses: acme/tool@v1\n        with: {token: t}\n        secrets: {X: y}\n"
+            "      - uses: ./.github/actions/a\n        with: {token: t}\n"
+        )
+        self.assertEqual((res["calls_checked"], res["mismatch_count"], res["error_count"]), (2, 0, 0))
+        self.assertEqual((res["secret_findings"], res["secret_errors"]), ([], []))
+        self.assertEqual(res["secret_calls"]["workflow_calls"], 0)
+
+    def test_remote_reusable_workflow_secrets(self):
+        self.remote[f"org/ci/.github/workflows/release.yml@{SHA}"] = SECRET_TARGET
+        res = self.check(
+            f"jobs:\n  rel:\n    uses: org/ci/.github/workflows/release.yml@{SHA}\n"
+            "    secrets:\n      SLACK_URL: x\n      GH_PAT: y\n"
+        )
+        self.assertEqual(self.secret_keys(res), ["rel:missing_required_secret:NPM_TOKEN", "rel:unknown_secret:GH_PAT"])
+        self.assertEqual(res["secret_findings"][0]["uses"], f"org/ci/.github/workflows/release.yml@{SHA}")
+
+    def test_with_findings_are_separate_and_unchanged(self):
+        secrets = "    with:\n      bogus: 1\n    secrets:\n      NOPE: x\n"
+        res = self.call(secrets)
+        off = self.call(secrets, check_secrets=False)
+        for key in ("files_checked", "calls_checked", "mismatch_count", "error_count", "advisory_count",
+                    "skipped_count", "findings", "errors", "advisories", "skipped"):
+            self.assertEqual(res[key], off[key], key)
+        self.assertEqual(set(res["findings"][0]), {"workflow", "job", "step", "uses", "region", "kind",
+                                                   "unknown_inputs", "missing_required_inputs", "unknown_input_regions"})
+        self.assertEqual(res["findings"][0]["unknown_inputs"], ["bogus"])
+        self.assertEqual(self.secret_keys(res), ["rel:missing_required_secret:NPM_TOKEN", "rel:unknown_secret:NOPE"])
+        for key in ("secret_mismatch_count", "secret_error_count", "secret_findings", "secret_errors", "secret_calls"):
+            self.assertIn(key, res)
+            self.assertNotIn(key, off)
+
+    def test_unreadable_secrets_value_is_a_secret_error(self):
+        for secrets in ("    secrets: all\n", "    secrets: [NPM_TOKEN]\n", "    secrets: Inherit\n"):
+            res = self.call("    with:\n      bogus: 1\n" + secrets)
+            self.assertEqual((res["secret_error_count"], res["secret_mismatch_count"]), (1, 0), secrets)
+            self.assertIn("neither a mapping nor `inherit`", res["secret_errors"][0]["error"])
+            self.assertEqual(res["secret_errors"][0]["region"]["startLine"], 7)  # the `secrets` key
+            # the `with:` comparison of the same call is not disturbed
+            self.assertEqual((res["mismatch_count"], res["error_count"], res["calls_checked"]), (1, 0, 1))
+
+    def test_unresolved_target_gives_no_secret_findings(self):
+        res = self.check("jobs:\n  rel:\n    uses: org/ci/.github/workflows/gone.yml@v1\n    secrets:\n      X: y\n")
+        self.assertEqual((res["error_count"], res["secret_mismatch_count"], res["secret_error_count"]), (1, 0, 0))
+        self.assertEqual(res["secret_calls"]["workflow_calls"], 0)
+
+    def test_sarif_secret_rules_are_appended(self):
+        res = self.call("    secrets:\n      NOPE: s3cr3t-value\n      Nope2: y\n")
+        doc = cli.to_sarif(res, repo_root=self.root)
+        rules = [r["id"] for r in doc["runs"][0]["tool"]["driver"]["rules"]]
+        self.assertEqual(rules, ["unknown-input", "missing-required-input", "unresolved-target", "unpinned-ref",
+                                 "required-input-with-default", "unknown-secret", "missing-required-secret"])
+        results = doc["runs"][0]["results"]
+        self.assertEqual([(r["ruleId"], r["ruleIndex"], r["level"]) for r in results], [
+            ("unknown-secret", 5, "error"), ("unknown-secret", 5, "error"), ("missing-required-secret", 6, "error")])
+        self.assertEqual([r["locations"][0]["physicalLocation"]["region"]["startLine"] for r in results], [6, 7, 4])
+        self.assertIn("'NOPE'", results[0]["message"]["text"])
+        self.assertIn("'NPM_TOKEN'", results[2]["message"]["text"])
+        self.assertEqual(results[0]["locations"][0]["physicalLocation"]["artifactLocation"],
+                         {"uri": ".github/workflows/caller.yml", "uriBaseId": "%SRCROOT%"})
+        self.assertNotIn("s3cr3t-value", json.dumps(doc) + json.dumps(res))  # names only, never values
+
+    def test_cli_exit_code_text_and_no_secrets_flag(self):
+        self.write(".github/workflows/t.yml", SECRET_TARGET)
+        wf = self.write(".github/workflows/caller.yml",
+                        f"on: push\njobs:\n  rel:\n    uses: {LOCAL}\n    secrets:\n      NOPE: x\n")
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("0 mismatch(es), 0 fetch/parse error(s)", out)  # the v0.3.0 line counts `with:` only
+        self.assertIn("Secrets passed to reusable workflows: 1 mismatch(es)", out)
+        self.assertIn("[SECRET-MISMATCH]", out)
+        self.assertIn("unknown_secret=NOPE (line 6); missing_required_secret=NPM_TOKEN", out)
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root, "--no-secrets")
+        self.assertEqual(code, 0)
+        self.assertNotIn("SECRET", out)
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root, "--no-secrets", "--json")
+        self.assertNotIn("secret_findings", json.loads(out))
+        # a clean call prints nothing new and exits 0
+        wf.write_text(f"on: push\njobs:\n  rel:\n    uses: {LOCAL}\n    secrets: inherit\n", encoding="utf-8")
+        code, out, _ = self.run_cli(wf, "--repo-root", self.root)
+        self.assertEqual((code, out.count("\n")), (0, 1))
+
+    def test_version_is_0_4_0(self):
+        self.assertEqual(cli.__version__, "0.4.0")
+        code, out, _ = self.run_cli("--version")
+        self.assertEqual((code, out.strip().split()[-1]), (0, "0.4.0"))
+
+    def test_shared_case_table(self):
+        """The same table drives check.test.mjs, so both engines are held to one expectation."""
+        table = json.loads((pathlib.Path(__file__).resolve().parent / "secrets_cases.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(table["cases"]), 30)
+        for case in table["cases"]:
+            self.write(".github/workflows/t.yml", case["target"])
+            res = self.check(case["caller"])
+            self.assertEqual(self.secret_keys(res), case["expect"], case["id"])
+            self.assertEqual(res["secret_error_count"], 1 if case.get("unreadable") else 0, case["id"])
+            self.assertEqual(res["error_count"], 0, case["id"])
+            if "inputs_expect" in case:
+                got = sorted([f"{f['job']}:unknown:{k}" for f in res["findings"] for k in f["unknown_inputs"]]
+                             + [f"{f['job']}:missing:{k}" for f in res["findings"] for k in f["missing_required_inputs"]])
+                self.assertEqual(got, case["inputs_expect"], case["id"])
+            else:
+                self.assertEqual(res["findings"], [], case["id"])
 
 
 if __name__ == "__main__":
