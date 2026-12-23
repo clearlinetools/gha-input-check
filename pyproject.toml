@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gha-input-check"
+dynamic = ["version"]
+description = "Check GitHub Actions 'with:' inputs against the action.yml or workflow_call definition at the exact ref you call."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Clearline Tools" }]
+keywords = ["github-actions", "workflow", "ci", "lint", "sarif", "reusable-workflows"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Build Tools",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.urls]
+Homepage = "https://github.com/clearlinetools/gha-input-check"
+Source = "https://github.com/clearlinetools/gha-input-check"
+Issues = "https://github.com/clearlinetools/gha-input-check/issues"
+
+[project.scripts]
+gha-input-check = "gha_input_check:main"
+
+[tool.setuptools]
+py-modules = ["gha_input_check"]
+
+[tool.setuptools.dynamic]
+version = { attr = "gha_input_check.__version__" }

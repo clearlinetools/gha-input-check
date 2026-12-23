@@ -271,3 +271,27 @@ Found a false alert or a missed case? [Open an issue](https://github.com/clearli
 ## License
 
 MIT License. Clearline Tools.
+
+## pre-commit
+
+Run the check on every commit that touches a workflow or an `action.yml`, with [pre-commit](https://pre-commit.com):
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/clearlinetools/gha-input-check
+    rev: v0.3.1
+    hooks:
+      - id: gha-input-check
+```
+
+The hook receives the staged files under `.github/workflows/` and any `action.yml` / `action.yaml`. Other YAML files are ignored.
+
+Remote targets are fetched from GitHub, so the hook needs network access. Set `GITHUB_TOKEN` (or `GH_TOKEN`) in your shell to raise the API rate limit or to read private repositories. Options go through `args`. To keep the fetched definitions between runs, name a cache directory:
+
+```yaml
+      - id: gha-input-check
+        args: [--cache-dir, .cache/gha-input-check]
+```
+
+Add `--offline` to make no network requests at all. It then reads local targets and that cache only, and a remote target that is not in the cache is reported as an error and blocks the commit.

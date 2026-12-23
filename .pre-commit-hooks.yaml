@@ -1,0 +1,10 @@
+# pre-commit hook for gha-input-check (https://pre-commit.com).
+# pre-commit installs this repository with pip, so pyproject.toml must sit next to this file.
+- id: gha-input-check
+  name: gha-input-check
+  description: Check `with:` inputs in GitHub Actions workflows and composite actions against the action.yml or workflow_call definition at the exact ref you call.
+  entry: gha-input-check
+  language: python
+  files: ^\.github/workflows/[^/]+\.ya?ml$|(^|/)action\.ya?ml$
+  types: [yaml]
+  require_serial: true
