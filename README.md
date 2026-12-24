@@ -250,7 +250,7 @@ A linter that works from a built-in list of popular actions, or only from local 
 ## Limits
 
 - This is a static comparison of names. It does not run workflows and cannot tell you whether a job fails.
-- Input values and types are not checked. Outputs and secrets are not checked.
+- Input values and types are not checked. Outputs are not checked.
 - `uses:` values that contain an expression cannot be resolved. `docker://` references are skipped.
 - A run-time path is recognised only from `with.path` on an earlier step in the same job. A directory created by another job or inside an action is still reported as an error. A typo below such a path is skipped and missed.
 - Without a token, definitions are read from `raw.githubusercontent.com`. Private repositories and some refs need `GITHUB_TOKEN`. The token path was not part of the 81-repository measurement.
