@@ -1,5 +1,27 @@
 # gha-input-check
 
+> `Unexpected input(s) '…', valid inputs are ['…']`
+
+The runner prints this as a warning and ignores the key; the job carries on. Find the `with:` key behind it before you merge. Try it on one pinned public file (needs Python 3.9 or later):
+
+```bash
+pip install pyyaml
+curl -sSO https://raw.githubusercontent.com/clearlinetools/gha-input-check/v0.4.0/gha_input_check.py
+curl -sSO https://raw.githubusercontent.com/psf/requests/611c6162cbc4ac2020a2f91c7cfa4f3abf9bbb60/.github/workflows/lock-issues.yml
+python3 gha_input_check.py lock-issues.yml
+```
+
+```text
+Checked 1 call(s) across 1 workflow file(s): 1 mismatch(es), 0 fetch/parse error(s).
+  [MISMATCH] lock-issues.yml:16 :: action / step[0] -> dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c (unknown=issue-lock-inactive-days (line 18),pr-lock-inactive-days (line 19))
+```
+
+The exit code is 1. At that commit the action declares `issue-inactive-days` and `pr-inactive-days`. This describes one pinned commit, not the project's current branch.
+
+**No install:** [paste two YAML files into the free browser checker](https://clearlinetools.github.io/gha-contract-guard-lab.html). It works offline and sends nothing.
+
+## What it checks
+
 **Find `with:` inputs that a GitHub Action or reusable workflow does not declare, before you merge a version bump.**
 
 `gha-input-check` reads your workflow files, fetches the `action.yml` or `workflow_call` definition behind every `uses:` line at the exact ref you call, and reports two kinds of mismatch:
@@ -23,22 +45,6 @@ pip install pyyaml
 curl -sSO https://raw.githubusercontent.com/clearlinetools/gha-input-check/v0.4.0/gha_input_check.py
 python3 gha_input_check.py .github/workflows
 ```
-
-### Try it on a public file first
-
-This runs the check on one workflow file from `psf/requests`, pinned to a commit so the result does not change:
-
-```bash
-curl -sSO https://raw.githubusercontent.com/psf/requests/611c6162cbc4ac2020a2f91c7cfa4f3abf9bbb60/.github/workflows/lock-issues.yml
-python3 gha_input_check.py lock-issues.yml
-```
-
-```text
-Checked 1 call(s) across 1 workflow file(s): 1 mismatch(es), 0 fetch/parse error(s).
-  [MISMATCH] lock-issues.yml:16 :: action / step[0] -> dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c (unknown=issue-lock-inactive-days (line 18),pr-lock-inactive-days (line 19))
-```
-
-The exit code is 1. At that commit the action declares `issue-inactive-days` and `pr-inactive-days`. This describes one pinned commit, not the project's current branch.
 
 ### GitHub Action
 
@@ -274,6 +280,17 @@ python3 -m unittest test_gha_input_check.py
 ## Feedback
 
 Found a false alert or a missed case? [Open an issue](https://github.com/clearlinetools/gha-input-check/issues) with the `uses:` line and the smallest caller that shows it.
+
+## Free and paid
+
+Everything in this repository is free under the MIT license. We are also asking whether teams would want a paid option. Nothing paid exists yet.
+
+| | Free: this repository (MIT) | Paid: proposals only |
+|---|---|---|
+| What exists today | The CLI, the GitHub Action, the pre-commit hook and the browser checker, with every check described in this README | Nothing is built or sold. Two proposals: a one-time pass ($49) for a single migration review, and annual CI ($129/year) for recurring pull request checks |
+| Price and payment | $0. No account, no license key | Proposed prices. No order, no pre-order and no payment is taken |
+| What you can ask us | False alerts and missed cases | Paying by invoice, rules for a team (for example which findings block a merge across your repositories), or a summary of the findings for a migration review. These are questions we would like to hear, not features on offer |
+| Where, and until when | [Issues](https://github.com/clearlinetools/gha-input-check/issues), any time | The [public question form](https://github.com/clearlinetools/gha-input-check/issues/new?template=ci-inquiry.yml) or, in private, `clearline-tools@agentmail.to`, until 2027-01-04 07:30 UTC. After that only the free column applies |
 
 ## License
 
