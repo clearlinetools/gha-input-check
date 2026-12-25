@@ -20,7 +20,7 @@ Needs Python 3.9 or later and PyYAML.
 
 ```bash
 pip install pyyaml
-curl -sSO https://raw.githubusercontent.com/clearlinetools/gha-input-check/v0.3.0/gha_input_check.py
+curl -sSO https://raw.githubusercontent.com/clearlinetools/gha-input-check/v0.4.0/gha_input_check.py
 python3 gha_input_check.py .github/workflows
 ```
 
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: clearlinetools/gha-input-check@v0.3.0
+      - uses: clearlinetools/gha-input-check@v0.4.0
         with:
           workflows-dir: .github/workflows
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -64,10 +64,11 @@ jobs:
 | `github-token` | empty | Optional. Raises rate limits and reads private repositories |
 | `sarif-file` | empty | Optional path for a SARIF 2.1.0 file |
 | `warn-unpinned` | `false` | Set to `true` to also list refs that are not 40-character commit SHAs |
+| `check-secrets` | `true` | Set to `false` to skip `workflow_call` `secrets:` contract checks (v0.3.x behavior) |
 
 The action installs Python 3.12 and PyYAML 6.0.1, then runs the same file. `--lenient-required`, `--cache-dir`, `--cache-max-age` and `--offline` are command-line options only. The action does not expose them as inputs.
 
-To pin the action itself, replace `v0.3.0` with the full commit SHA of that tag.
+To pin the action itself, replace `v0.4.0` with the full commit SHA of that tag.
 
 ## Show results in GitHub code scanning
 
@@ -82,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: clearlinetools/gha-input-check@v0.3.0
+      - uses: clearlinetools/gha-input-check@v0.4.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           sarif-file: gha-inputs.sarif
@@ -286,7 +287,7 @@ Run the check on every commit that touches a workflow or an `action.yml`, with [
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/clearlinetools/gha-input-check
-    rev: v0.3.1
+    rev: v0.4.0
     hooks:
       - id: gha-input-check
 ```
