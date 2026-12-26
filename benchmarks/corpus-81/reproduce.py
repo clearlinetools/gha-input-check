@@ -5,6 +5,7 @@
     python3 reproduce.py                  # all 81 repositories
     python3 reproduce.py --limit 5        # the first 5 in manifest.json
     python3 reproduce.py --repos psf/requests,astral-sh/uv
+    # v0.4.0 runs with --no-secrets to compare inputs against the v0.3.0 record.
     python3 reproduce.py --tool-ref v0.2.0   # the version that reported 368 errors
 
 What it does:
@@ -89,9 +90,11 @@ def cache_file(cache: pathlib.Path, key: str) -> pathlib.Path:
     return cache / f"{safe}_{digest}.yml"
 
 
-def run_tool(tool: pathlib.Path, root: pathlib.Path, cache: pathlib.Path, lenient: bool) -> dict:
+def run_tool(tool: pathlib.Path, root: pathlib.Path, cache: pathlib.Path, lenient: bool, inputs_only: bool) -> dict:
     env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_TOKEN", "GH_TOKEN")}
     cmd = [sys.executable, str(tool), "--repo-root", str(root), "--cache-dir", str(cache), "--json"]
+    if inputs_only:
+        cmd.append("--no-secrets")
     if lenient:
         cmd.append("--lenient-required")
     cmd.append(str(root / ".github" / "workflows"))
@@ -159,10 +162,13 @@ def main() -> int:
         tool = work / f"gha_input_check_{re.sub(r'[^A-Za-z0-9._-]', '_', ref)}.py"
         tool.write_bytes(http_get(TOOL_URL.format(ref=urllib.parse.quote(ref))))
     version = subprocess.run([sys.executable, str(tool), "--version"], capture_output=True, text=True).stdout.split()[-1]
-    column = {"0.2.0": "v0.2.0", "0.3.0": "v0.3.0"}.get(version)
+    inputs_only = version == "0.4.0"
+    column = {"0.2.0": "v0.2.0", "0.3.0": "v0.3.0", "0.4.0": "v0.3.0"}.get(version)
     if column == "v0.3.0" and args.lenient_required:
         column = "v0.3.0 --lenient-required"
     print(f"checker: {tool} (reports version {version}, sha256 {hashlib.sha256(tool.read_bytes()).hexdigest()})")
+    if inputs_only:
+        print("scope:   --no-secrets (with: inputs only; the v0.3.0 record has no secret-name checks)")
     print(f"workdir: {work}")
     print(f"record:  {'summary.json column ' + repr(column) if column else 'no recorded column for this version; counts are printed without comparison'}")
 
@@ -187,7 +193,7 @@ def main() -> int:
         root = corpus / r["repo"].replace("/", "__")
         want = expected[r["repo"]].get(column) if column else None
         for attempt in range(3):  # a transient network error shows up as an extra error: try again
-            result = run_tool(tool, root, cache, args.lenient_required)
+            result = run_tool(tool, root, cache, args.lenient_required, inputs_only)
             got = counts_of(result)
             same = want is None or (all(got[k] == want.get(k, 0) for k in COUNTS) and
                                     finding_keys(result["findings"], str(root) + "/") == finding_keys(expected_findings.get(r["repo"], [])))
