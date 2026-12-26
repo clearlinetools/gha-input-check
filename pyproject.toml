@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gha-input-check"
 dynamic = ["version"]
-description = "Check GitHub Actions 'with:' inputs against the action.yml or workflow_call definition at the exact ref you call."
+description = "Check GitHub Actions with: inputs and workflow_call secrets against the action.yml or reusable workflow at the exact ref you call."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
